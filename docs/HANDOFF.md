@@ -1,0 +1,82 @@
+# 專案交接（`omaha`）
+
+## 目標與使用情境
+- 撲克牌類家族第 17 款作品：**奧馬哈撲克（Omaha Poker：Pot-Limit Omaha / PLO、PLO Hi-Lo 8-or-Better、No-Limit Omaha、Fixed-Limit Omaha、5-Card PLO）**。
+- 支援 2～6 人動態座位（含 2 人單挑 Heads-Up，預設 6-Max），1～6 位真人＋AI 補滿，純虛擬籌碼休閒娛樂（歸零一鍵免費補充）。
+
+## 使用者已確認的偏好、專案例外及原因
+- 嚴格遵守 `POKER-GAME-SPEC.md` 10 項憲法核對清單與 `KNOWLEDGE-POKER.md` 全部前 16 款避坑。
+- 本次採 **GitHub 建倉冷卻策略**：僅完成獨立本機 Git 初始提交（`main` 分支、工作區乾淨），**暫不執行 `gh repo create`**，留待總控窗口冷卻期結束後統一補建倉推送與同步 `webApps`。
+- 專案例外：
+  - `p2p-net.js`（頻道前綴 `taione-omh-`）排除於 `offline.html`，離線單檔支援單機／同機傳玩／題庫／牌譜／AI。
+  - `offline.html` 保留 R042 `moreAppsLink` 單一白名單外連（不預載）。
+
+## 檔案分工、資料保存、版本與快取機制
+- **核心與 AI**：`omaha-core.js`（嚴格 2+3 組合評估、Hi-Lo 8-or-Better、WSOP 底池限注、邊池與不足額加注、`OMAHA-RECORD v1`、10 題經典題庫）、`omaha-ai.js`（零偷窺、雙同花/連張/A-2 起手評估、堅果優勢與非堅果懲罰、CRN 蒙地卡羅、L4+ `rangeWeight`、L6 阻擋牌詐唬與剝削）。
+- **家族共用四件套**：`poker-cards.js`、`mental-poker.js`（257-bit SRA，Mode A 發 4/5 張底牌＋Mode B 逐街翻 Flop/Turn/River＋局後驗牌）、`p2p-net.js`（前綴 `taione-omh-`、`filterSpectatorMessage`、`Array.isArray` 防護）、`qr.js`。
+- **介面與離線**：`index.html`、`style.css`（桌機單頁雙欄＋手機 390×844 底部 4 輕分頁 `牌桌 / 記牌 / 紀錄 / 評估`＋2+3 高亮框＋4×13 阻擋牌矩陣）、`app.js`、`locales.js`（18 語系）、`version.js`（`v001`）、`sw.js`、`site.js`、`download.js`、`versions.js`、`offline.html`。
+- **資料保存**：透過 `try/catch` 安全包裝存取瀏覽器本地儲存鍵 `omaha:state:v1`（含 `schemaVersion: 1`，單／多人戰績分離、隨時可歸零）。
+
+## 單檔離線版產生與驗收、授權和素材來源
+- `node tools/offline.mjs` 產出獨立 `offline.html`（內嵌 CSS/JS/18 語系/MIT 授權，排除 `site.js`/`download.js`/`versions.js`/`p2p-net.js`）。
+- 全部圖示（`icons/app-180.png`、`192`、`512`）與 SVG 牌面皆由專案內程式自行產生，零外部 CDN／圖片。
+- 授權：MIT License © 2026 TaiOne。
+
+## 本次更新的通用偏好與範本同步狀態
+- 已完整對齊 `C:\projects\AGENTS.md`、`webApp/AGENTS.md`、`webapp-kit/AGENTS.md`、`START.md`、`design.md`、`publishing.md`、`languages.md`、`legal.md`、`TASTE.md`、`POKER-GAME-SPEC.md`、`KNOWLEDGE-POKER.md`（檢查日期：2026-12-25）。
+- 已套用 `chinese-poker` 回饋之「杜絕死按鈕」規範：點 `◎ 評估` 自動切換評估分頁、結算復盤後出現「查看結算」、空房號加入／觀戰彈 Toast、手機牌桌提供快捷工具條。
+
+## 共用 webApps.html 與 GitHub 公開 webApps 目錄各自的登記及驗收狀態
+- Local 測試清單（`catalog.local`）：尚未登記（冷卻期未啟動外部發布流程）。
+- GitHub 公開目錄（`webApps`）：待冷卻結束補建倉推送後同步（`tools/directory-names.json` 已填妥 18 語系，`en="Omaha Poker"`, `fr="Poker Omaha"`, `tr="Omaha Pokeri"` 均不與代號同名）。
+
+## 本機預覽、測試、建置及發布指令
+```powershell
+Set-Location C:\projects\webApp\omaha
+node tools/gen-icons.mjs
+node tools/prepare-preview.mjs
+node tools/offline.mjs
+node --test tools/verify.mjs
+node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs omaha
+node tools/test-differential.mjs
+node tools/test-properties.mjs
+node tools/test-crypto-p2p.mjs
+node tools/test-mutation.mjs
+node tools/calibrate-levels.mjs --deals 300
+node tools/test-e2e-edge.mjs
+```
+
+### ❄️ 冷卻期結束後一鍵補發布指令（總控窗口執行）
+```powershell
+Set-Location C:\projects\webApp\omaha
+gh repo create peterkuo/omaha --public --source=. --remote=origin --description "Free casual 2-6 player Omaha Poker (PLO / PLO Hi-Lo / NLO / FLO / 5-Card PLO) with strict 2+3 evaluator, blocker matrix, Lv.1-6 AI, 10 puzzles, zero-trust Mental Poker P2P, and offline HTML." --push
+gh api -X POST repos/peterkuo/omaha/pages -f source[branch]=main -f source[path]=/
+node C:\projects\webApp\webapp-kit\tools\catalog.mjs --add omaha "奧馬哈撲克"
+# 待 Pages 部署完成並核對 https://peterkuo.github.io/omaha/ 後：
+node C:\projects\webApp\webapp-kit\tools\publish-app.mjs omaha --sync --queue
+```
+
+## GitHub 儲存庫、分支、Pages 來源、正式網址
+- 狀態：**僅本機 Git 初始提交（`main` 分支）**，尚未建立 GitHub 遠端與 Pages（預計：`https://github.com/peterkuo/omaha`、`https://peterkuo.github.io/omaha/`）。
+
+## 如何查核線上版本與本機待發布內容
+- 正式站尚未建立；本機可查 `git log -1 --oneline` 與 `version.js`（`v001`）。
+
+## 統計、搜尋驗證及索引狀態
+- `site.js` 已配置 GoatCounter 端點 `https://taione.goatcounter.com/count`（僅正式站 `/omaha/` 觸發，不含查詢參數／房號／牌面／離線檔）。
+- Google Search Console 尚未設定（待正式站上線後視需求配置）。
+
+## 已測項目與結果、實機待測項目
+- 已測全過（詳見 [AUDIT_REPORT.md](../AUDIT_REPORT.md)）：
+  - `verify.mjs`：16/16 PASS
+  - `stability-lint omaha`：0 error(s), 0 warn(s)
+  - G1 `test-differential.mjs`：PASS（6,000 組隨機 2+3 高/低牌差分＋4 張同花陷阱＋PLO 精確算池＋Hi-Lo 奇數籌碼歸高牌＋無低牌高牌全拿＋邊池＋WSOP 不足額加注）
+  - G2 `test-properties.mjs`：PASS（250 手／3,177 步動作、zero-peek、籌碼零和、52 張守恆、`OMAHA-RECORD v1` 往返、10/10 題庫無重複牌）
+  - G3 `calibrate-levels.mjs --deals 300`：PASS（3,600 手複式輪換，5/5 單調遞增、`L6vL1=+371.0 BB/100`、0 非法下注、L6 P95=`3.0ms`）
+  - G4 `test-mutation.mjs`：PASS（12/12 killed, 100%）
+  - G5 `test-crypto-p2p.mjs`：PASS（4/5 張 6-Max SRA、5/5 竄改偵測、交棒、觀戰紅線、`state_sync` 防護）
+  - G6b `test-e2e-edge.mjs`：PASS（桌機 `1280×800` 與手機 `390×844` 皆 0px 溢出、4 分頁保留 `draftBet=250`、5-Card PLO 手機 0px 溢出、2+3 亮框、4×13 矩陣 52 格＋遮罩隱藏、QR 184×184、雙分頁 P2P `OM99`、`file://` 離線單檔、0 console error）
+- 實機待測項目：iPhone/iPad Safari 與 Android Chrome 安裝至主畫面、頂端安全區清晰度、實體觸控手感與跨裝置 PeerJS WebRTC 連線。
+
+## 已知限制與下一步
+- 下一步：由總控窗口於 GitHub 冷卻期結束後執行上方一鍵補發布指令，完成建倉、Pages 部署、Local 登記與 `webApps` 公開清單同步。
