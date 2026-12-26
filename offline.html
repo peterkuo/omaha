@@ -466,12 +466,20 @@ html[data-felt="linen"] .q-btn.allin-btn { color: #9c2218; }
 
 .scoreboard-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
 .sb-cell {
-  display: flex; align-items: center; justify-content: space-between; gap: 4px;
-  padding: 3px 7px; border-radius: 7px; background: var(--surface-2);
-  font-size: 0.74rem; font-variant-numeric: tabular-nums;
+  display: flex; flex-direction: column; gap: 1px;
+  padding: 4px 6px; border-radius: 7px; background: var(--surface-2);
+  border: 1px solid transparent;
+  font-size: 0.72rem; font-variant-numeric: tabular-nums; min-width: 0;
 }
-.sb-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sb-net { font-weight: 700; white-space: nowrap; }
+.sb-cell.is-self { border-color: var(--accent); background: #e8f0ec; }
+.sb-head { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-width: 0; }
+.sb-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.scoreboard-grid .pos-pill {
+  background: var(--surface); color: var(--muted); border: 1px solid var(--line);
+  font-size: 0.58rem; padding: 0 4px; flex-shrink: 0;
+}
+.scoreboard-grid .pos-pill.btn-pill { background: #e5b855; color: #1c1915; border-color: #c99d3b; }
+.sb-net { font-weight: 700; white-space: nowrap; text-align: right; font-size: 0.74rem; }
 .sb-net.pos { color: #1f6b43; }
 .sb-net.neg { color: #a12c22; }
 .score-scope-note { font-size: 0.68rem; color: var(--muted); }
@@ -522,8 +530,16 @@ html[data-felt="linen"] .q-btn.allin-btn { color: #9c2218; }
   border-bottom: 1px solid var(--line); padding-bottom: 1px;
 }
 
-.status-pill { font-size: 0.70rem; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
-.status-pill.on { background: #e1f2e7; color: #1f6b43; }
+.status-pill {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 28px; padding: 2px 10px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--muted);
+  font-size: 0.72rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+}
+.status-pill:hover:not(:disabled) { border-color: var(--accent); background: var(--bg); }
+.status-pill:disabled { opacity: 0.55; cursor: not-allowed; }
+.status-pill.on { background: #e1f2e7; border-color: #96c7a8; color: #1f6b43; }
+.status-pill.on:hover:not(:disabled) { background: #d4ebdc; }
 .eval-body { overflow-y: auto; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 7px; font-size: 0.79rem; }
 .eval-empty { margin: 0; color: var(--muted); }
 .eval-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
@@ -545,13 +561,24 @@ html[data-felt="linen"] .q-btn.allin-btn { color: #9c2218; }
   display: flex; align-items: flex-end; justify-content: center; padding: 0; z-index: 20;
 }
 .result-card {
+  position: relative;
   pointer-events: auto;
   width: min(540px, 100%); max-height: 54%; overflow-y: auto;
   background: rgba(251, 249, 244, 0.96); color: var(--ink); border: 1.5px solid var(--gold);
   border-radius: 13px; padding: 10px 14px; display: flex; flex-direction: column; gap: 6px; text-align: center;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.34);
 }
-.result-title { margin: 0; font-size: 1.0rem; }
+.result-close-btn {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  min-height: 34px;
+  font-size: 1.05rem;
+}
+.result-title { margin: 0; padding: 0 34px; font-size: 1.0rem; }
 .result-sub { margin: 0; color: var(--muted); font-size: 0.78rem; }
 .result-crypto { font-size: 0.74rem; padding: 2px 8px; border-radius: 999px; background: #e1f2e7; color: #1f6b43; align-self: center; font-weight: 700; }
 .result-crypto.fail { background: #fbe6e4; color: #9c2218; }
@@ -657,6 +684,77 @@ html[data-felt="linen"] .q-btn.allin-btn { color: #9c2218; }
   margin: 0; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--accent);
   background: #1f2a25; color: #f4f1e8; font-size: 0.82rem; font-weight: 600;
   box-shadow: 0 6px 20px rgba(0,0,0,0.28); max-width: calc(100vw - 24px); text-align: center;
+}
+
+/* Desktop >= 960px: Left 100% full-height felt table, topbar tucked cleanly at top of right sidebar */
+@media (min-width: 960px) {
+  .app-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(308px, 344px);
+    grid-template-rows: auto minmax(0, 1fr);
+    column-gap: 8px;
+    padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) 8px 8px;
+  }
+  .workspace { display: contents; }
+  .pane-table { grid-column: 1; grid-row: 1 / 3; min-height: 0; }
+  .topbar {
+    grid-column: 2;
+    grid-row: 1;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding: 4px 2px 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .brand-row {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+  .top-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .level-select { flex: 1 1 auto; }
+  .pane-side {
+    grid-column: 2;
+    grid-row: 2;
+    padding-top: 8px;
+  }
+  .side-toolbar { gap: 4px; }
+  .undo-group { flex: 1 1 140px; display: flex; }
+  .undo-group .tool-btn { flex: 1 1 0; padding: 0 6px; }
+  .side-toolbar > .tool-btn { flex: 1 1 auto; padding: 0 7px; font-size: 0.77rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .table-felt { padding: 10px 12px; gap: 8px; }
+  .oval-arena { margin: 10px 10px 4px; }
+  .center-hub { max-width: 82%; gap: 8px; padding: 8px 14px; }
+  .board-cards { gap: 8px; min-height: 0; }
+  .board-slot {
+    width: clamp(64px, min(5.9vw, 10.4dvh), 108px);
+    height: auto;
+    aspect-ratio: 70 / 100;
+  }
+  .board-slot .pcard-svg { width: 100%; height: 100%; }
+  .seat-node { min-width: 96px; max-width: 156px; }
+  .seat-name { max-width: 88px; }
+  .seat-cards .pcard-svg {
+    width: clamp(26px, 2.3vw, 38px);
+    height: auto;
+    aspect-ratio: 70 / 100;
+    margin-left: -8px;
+  }
+  .self-zone { padding: 8px 12px; gap: 6px; }
+  .hero-hole { gap: 8px; min-height: 0; }
+  .hero-hole .pcard-svg {
+    width: clamp(64px, min(5.6vw, 9.6dvh), 104px);
+    height: auto;
+    aspect-ratio: 70 / 100;
+  }
+  .hero-hole.five-cards .pcard-svg {
+    width: clamp(56px, min(4.9vw, 8.8dvh), 92px);
+    height: auto;
+    aspect-ratio: 70 / 100;
+  }
+  .result-card { max-height: 46%; }
 }
 
 /* Mobile Responsive Full-Viewport + 4 Bottom Tabs (<= 959px) */
@@ -862,6 +960,7 @@ html[data-felt="linen"] .q-btn.allin-btn { color: #9c2218; }
           <!-- End-of-Hand Showdown Overlay -->
           <div id="handResult" class="hand-result" hidden>
             <div class="result-card">
+              <button id="resultCloseBtn" type="button" class="icon-btn result-close-btn" aria-label="Close">×</button>
               <h2 id="resultHeadline" class="result-title">Hand Complete</h2>
               <p id="resultSub" class="result-sub"></p>
               <div id="resultCrypto" class="result-crypto" hidden></div>
@@ -938,7 +1037,7 @@ html[data-felt="linen"] .q-btn.allin-btn { color: #9c2218; }
         <section class="side-card panel-eval" aria-label="Evaluation">
           <div class="card-head">
             <h2 data-text="evalTitle">◎ Evaluation</h2>
-            <span id="evalStatusTag" class="status-pill">Off</span>
+            <button id="evalStatusTag" type="button" class="status-pill" aria-pressed="false" data-text="evalOff">Off</button>
           </div>
           <div id="evalBody" class="eval-body">
             <p class="eval-empty" data-text="evalPrompt">Enable “◎ Eval” to inspect exact 2+3 hand strength, Hi-Lo qualification, nut draw outs, equity %, pot odds %, PLO max raise, and recommended action.</p>
@@ -1322,6 +1421,7 @@ const messages = {
     human: 'Human',
     ai: 'AI',
     seatLabel: 'Seat {n}',
+    seatYouLabel: 'Seat {n} (You)',
     yourTurn: 'Your turn',
     seatTurn: '{name}’s turn',
     handComplete: 'Hand Complete',
@@ -1601,6 +1701,7 @@ const messages = {
     human: '真人',
     ai: 'AI',
     seatLabel: '座位 {n}',
+    seatYouLabel: '座位 {n}（你）',
     yourTurn: '輪到你',
     seatTurn: '輪到 {name}',
     handComplete: '本局結算',
@@ -1880,6 +1981,7 @@ const messages = {
     human: '真人',
     ai: 'AI',
     seatLabel: '座位 {n}',
+    seatYouLabel: '座位 {n}（你）',
     yourTurn: '轮到你',
     seatTurn: '轮到 {name}',
     handComplete: '本局结算',
@@ -2067,6 +2169,7 @@ const EXTRA_LOCALES = {
     undo: '↶ 戻す', forward: '↷ 進む', evalBtn: '◎ 評価', newHand: '↺ 新規', modeMenu: '☰ モード',
     tabTable: 'テーブル', tabTracker: '記録表', tabRecord: '履歴', tabEval: '評価', rebuyBtn: '無料補充', share: '共有',
     moreApps: 'TaiOne の他のアプリ ↗',
+    seatLabel: '席 {n}', seatYouLabel: '席 {n}（あなた）',
     download: 'オフライン HTML を保存', checkUpdate: '更新を確認してインストール',
     browserUpdates: 'このページを開くとブラウザが更新を確認します。',
     updates: 'インストール版を更新するには「更新を確認してインストール」を選択してください。',
@@ -2081,6 +2184,7 @@ const EXTRA_LOCALES = {
     undo: '↶ 무르기', forward: '↷ 앞으로', evalBtn: '◎ 평가', newHand: '↺ 새 게임', modeMenu: '☰ 모드',
     tabTable: '테이블', tabTracker: '카드', tabRecord: '기록', tabEval: '평가', rebuyBtn: '무료 충전', share: '공유',
     moreApps: 'TaiOne의 다른 앱 보기 ↗',
+    seatLabel: '좌석 {n}', seatYouLabel: '좌석 {n} (나)',
     download: '오프라인 HTML 저장', checkUpdate: '업데이트 확인 및 설치',
     browserUpdates: '페이지를 열 때 브라우저가 업데이트를 확인합니다.',
     updates: '설치된 앱은 “업데이트 확인 및 설치”를 눌러 업데이트하세요.',
@@ -2095,6 +2199,7 @@ const EXTRA_LOCALES = {
     undo: '↶ Deshacer', forward: '↷ Avanzar', evalBtn: '◎ Eval', newHand: '↺ Nueva', modeMenu: '☰ Modo',
     tabTable: 'Mesa', tabTracker: 'Cartas', tabRecord: 'Registro', tabEval: 'Eval', rebuyBtn: 'Recarga gratis', share: 'Compartir',
     moreApps: 'Otras apps de TaiOne ↗',
+    seatLabel: 'Asiento {n}', seatYouLabel: 'Asiento {n} (Tú)',
     download: 'Descargar HTML sin conexión', checkUpdate: 'Buscar e instalar actualizaciones',
     browserUpdates: 'El navegador busca actualizaciones al abrir esta página.',
     updates: 'Para actualizar la app instalada, pulsa “Buscar e instalar actualizaciones”.',
@@ -2109,6 +2214,7 @@ const EXTRA_LOCALES = {
     undo: '↶ Desfazer', forward: '↷ Avançar', evalBtn: '◎ Eval', newHand: '↺ Nova', modeMenu: '☰ Modo',
     tabTable: 'Mesa', tabTracker: 'Cartas', tabRecord: 'Registro', tabEval: 'Eval', rebuyBtn: 'Recarga grátis', share: 'Compartilhar',
     moreApps: 'Outros apps de TaiOne ↗',
+    seatLabel: 'Lugar {n}', seatYouLabel: 'Lugar {n} (Você)',
     download: 'Baixar HTML offline', checkUpdate: 'Verificar e instalar atualizações',
     browserUpdates: 'O navegador verifica atualizações ao abrir esta página.',
     updates: 'Para atualizar o app instalado, toque em “Verificar e instalar atualizações”.',
@@ -2123,6 +2229,7 @@ const EXTRA_LOCALES = {
     undo: '↶ Annuler', forward: '↷ Avancer', evalBtn: '◎ Éval', newHand: '↺ Nouvelle', modeMenu: '☰ Mode',
     tabTable: 'Table', tabTracker: 'Cartes', tabRecord: 'Historique', tabEval: 'Éval', rebuyBtn: 'Recharge gratuite', share: 'Partager',
     moreApps: 'Autres apps de TaiOne ↗',
+    seatLabel: 'Siège {n}', seatYouLabel: 'Siège {n} (Vous)',
     download: 'Télécharger HTML hors ligne', checkUpdate: 'Vérifier et installer les mises à jour',
     browserUpdates: 'Votre navigateur vérifie les mises à jour à l’ouverture.',
     updates: 'Pour mettre à jour l’app installée, cliquez sur “Vérifier et installer les mises à jour”.',
@@ -2137,6 +2244,7 @@ const EXTRA_LOCALES = {
     undo: '↶ Zurück', forward: '↷ Vorwärts', evalBtn: '◎ Bew.', newHand: '↺ Neu', modeMenu: '☰ Modus',
     tabTable: 'Tisch', tabTracker: 'Karten', tabRecord: 'Verlauf', tabEval: 'Bewertung', rebuyBtn: 'Gratis auffüllen', share: 'Teilen',
     moreApps: 'Weitere Apps von TaiOne ↗',
+    seatLabel: 'Platz {n}', seatYouLabel: 'Platz {n} (Du)',
     download: 'Offline-HTML herunterladen', checkUpdate: 'Updates suchen und installieren',
     browserUpdates: 'Der Browser prüft beim Öffnen auf Updates.',
     updates: 'Zum Aktualisieren „Updates suchen und installieren“ wählen.',
@@ -2151,6 +2259,7 @@ const EXTRA_LOCALES = {
     undo: '↶ Annulla', forward: '↷ Avanti', evalBtn: '◎ Eval', newHand: '↺ Nuova', modeMenu: '☰ Modo',
     tabTable: 'Tavolo', tabTracker: 'Carte', tabRecord: 'Registro', tabEval: 'Eval', rebuyBtn: 'Ricarica gratis', share: 'Condividi',
     moreApps: 'Altre app di TaiOne ↗',
+    seatLabel: 'Posto {n}', seatYouLabel: 'Posto {n} (Tu)',
     download: 'Scarica HTML offline', checkUpdate: 'Controlla e installa aggiornamenti',
     browserUpdates: 'Il browser controlla gli aggiornamenti all’apertura.',
     updates: 'Per aggiornare l’app installata, premi “Controlla e installa aggiornamenti”.',
@@ -2165,6 +2274,7 @@ const EXTRA_LOCALES = {
     undo: '↶ Отмена', forward: '↷ Вперёд', evalBtn: '◎ Оценка', newHand: '↺ Новая', modeMenu: '☰ Режим',
     tabTable: 'Стол', tabTracker: 'Карты', tabRecord: 'История', tabEval: 'Оценка', rebuyBtn: 'Пополнить', share: 'Поделиться',
     moreApps: 'Другие приложения TaiOne ↗',
+    seatLabel: 'Место {n}', seatYouLabel: 'Место {n} (Вы)',
     download: 'Скачать офлайн HTML', checkUpdate: 'Проверить и установить обновления',
     browserUpdates: 'Браузер проверяет обновления при открытии страницы.',
     updates: 'Чтобы обновить приложение, нажмите «Проверить и установить обновления».',
@@ -2179,6 +2289,7 @@ const EXTRA_LOCALES = {
     undo: '↶ Geri al', forward: '↷ İleri', evalBtn: '◎ Analiz', newHand: '↺ Yeni', modeMenu: '☰ Mod',
     tabTable: 'Masa', tabTracker: 'Kartlar', tabRecord: 'Kayıt', tabEval: 'Analiz', rebuyBtn: 'Ücretsiz doldur', share: 'Paylaş',
     moreApps: 'TaiOne’un diğer uygulamaları ↗',
+    seatLabel: 'Koltuk {n}', seatYouLabel: 'Koltuk {n} (Sen)',
     download: 'Çevrimdışı HTML indir', checkUpdate: 'Güncellemeleri kontrol et ve yükle',
     browserUpdates: 'Tarayıcı sayfa açıldığında güncellemeleri kontrol eder.',
     updates: 'Yüklü uygulamayı güncellemek için “Güncellemeleri kontrol et ve yükle” seçin.',
@@ -2193,6 +2304,7 @@ const EXTRA_LOCALES = {
     undo: '↶ تراجع', forward: '↷ تقدم', evalBtn: '◎ تقييم', newHand: '↺ جديد', modeMenu: '☰ الوضع',
     tabTable: 'الطاولة', tabTracker: 'البطاقات', tabRecord: 'السجل', tabEval: 'التقييم', rebuyBtn: 'إعادة تعبئة', share: 'مشاركة',
     moreApps: 'تطبيقات TaiOne الأخرى ↗',
+    seatLabel: 'مقعد {n}', seatYouLabel: 'مقعد {n} (أنت)',
     download: 'تنزيل HTML دون اتصال', checkUpdate: 'التحقق من التحديثات وتثبيتها',
     browserUpdates: 'يتحقق المتصفح من التحديثات عند فتح هذه الصفحة.',
     updates: 'لتحديث التطبيق المثبت، اختر “التحقق من التحديثات وتثبيتها”.',
@@ -2207,6 +2319,7 @@ const EXTRA_LOCALES = {
     undo: '↶ पूर्ववत', forward: '↷ आगे', evalBtn: '◎ मूल्यांकन', newHand: '↺ नया', modeMenu: '☰ मोड',
     tabTable: 'टेबल', tabTracker: 'कार्ड', tabRecord: 'रिकॉर्ड', tabEval: 'मूल्यांकन', rebuyBtn: 'मुफ़्त रिबाय', share: 'शेयर',
     moreApps: 'TaiOne के अन्य ऐप ↗',
+    seatLabel: 'सीट {n}', seatYouLabel: 'सीट {n} (आप)',
     download: 'ऑफ़लाइन HTML डाउनलोड करें', checkUpdate: 'अपडेट जाँचें और इंस्टॉल करें',
     browserUpdates: 'यह पेज खुलने पर ब्राउज़र अपडेट जाँचता है।',
     updates: 'इंस्टॉल किए गए ऐप के लिए “अपडेट जाँचें और इंस्टॉल करें” चुनें।',
@@ -2221,6 +2334,7 @@ const EXTRA_LOCALES = {
     undo: '↶ পূর্বাবস্থা', forward: '↷ সামনে', evalBtn: '◎ মূল্যায়ন', newHand: '↺ নতুন', modeMenu: '☰ মোড',
     tabTable: 'টেবিল', tabTracker: 'কার্ড', tabRecord: 'রেকর্ড', tabEval: 'মূল্যায়ন', rebuyBtn: 'বিনামূল্যে রিবাই', share: 'শেয়ার',
     moreApps: 'TaiOne-এর অন্যান্য অ্যাপ ↗',
+    seatLabel: 'আসন {n}', seatYouLabel: 'আসন {n} (আপনি)',
     download: 'অফলাইন HTML ডাউনলোড করুন', checkUpdate: 'আপডেট পরীক্ষা ও ইনস্টল করুন',
     browserUpdates: 'এই পৃষ্ঠাটি খোলার সময় ব্রাউজার আপডেট পরীক্ষা করে।',
     updates: 'ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট পরীক্ষা ও ইনস্টল করুন” নির্বাচন করুন।',
@@ -2235,6 +2349,7 @@ const EXTRA_LOCALES = {
     undo: '↶ Urung', forward: '↷ Maju', evalBtn: '◎ Evaluasi', newHand: '↺ Baru', modeMenu: '☰ Mode',
     tabTable: 'Meja', tabTracker: 'Kartu', tabRecord: 'Catatan', tabEval: 'Evaluasi', rebuyBtn: 'Isi gratis', share: 'Bagikan',
     moreApps: 'Aplikasi lain dari TaiOne ↗',
+    seatLabel: 'Kursi {n}', seatYouLabel: 'Kursi {n} (Anda)',
     download: 'Unduh HTML luring', checkUpdate: 'Periksa dan pasang pembaruan',
     browserUpdates: 'Peramban memeriksa pembaruan saat halaman dibuka.',
     updates: 'Untuk memperbarui aplikasi terpasang, pilih “Periksa dan pasang pembaruan”.',
@@ -2249,6 +2364,7 @@ const EXTRA_LOCALES = {
     undo: '↶ Hoàn tác', forward: '↷ Tiến tới', evalBtn: '◎ Đánh giá', newHand: '↺ Ván mới', modeMenu: '☰ Chế độ',
     tabTable: 'Bàn', tabTracker: 'Bài', tabRecord: 'Lịch sử', tabEval: 'Đánh giá', rebuyBtn: 'Nạp miễn phí', share: 'Chia sẻ',
     moreApps: 'Khám phá ứng dụng khác của TaiOne ↗',
+    seatLabel: 'Ghế {n}', seatYouLabel: 'Ghế {n} (Bạn)',
     download: 'Tải HTML ngoại tuyến', checkUpdate: 'Kiểm tra và cài bản cập nhật',
     browserUpdates: 'Trình duyệt tự kiểm tra cập nhật khi mở trang này.',
     updates: 'Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài bản cập nhật”.',
@@ -2263,6 +2379,7 @@ const EXTRA_LOCALES = {
     undo: '↶ ย้อนกลับ', forward: '↷ เดินหน้า', evalBtn: '◎ ประเมิน', newHand: '↺ ตาใหม่', modeMenu: '☰ โหมด',
     tabTable: 'โต๊ะ', tabTracker: 'ไพ่', tabRecord: 'บันทึก', tabEval: 'ประเมิน', rebuyBtn: 'เติมชิปฟรี', share: 'แชร์',
     moreApps: 'ดูแอปอื่นของ TaiOne ↗',
+    seatLabel: 'ที่นั่ง {n}', seatYouLabel: 'ที่นั่ง {n} (คุณ)',
     download: 'ดาวน์โหลด HTML ออฟไลน์', checkUpdate: 'ตรวจสอบและติดตั้งอัปเดต',
     browserUpdates: 'เบราว์เซอร์จะตรวจสอบอัปเดตเมื่อเปิดหน้านี้',
     updates: 'หากเปิดจากแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งอัปเดต”',
@@ -6007,6 +6124,8 @@ if (typeof module !== 'undefined' && module.exports) {
     }
     const verEl = document.getElementById('version');
     if (verEl) verEl.textContent = (typeof RELEASE === 'string' ? RELEASE : 'v001') + ' by TaiOne';
+    const resultCloseBtn = document.getElementById('resultCloseBtn');
+    if (resultCloseBtn) resultCloseBtn.setAttribute('aria-label', t('close'));
     const langSel = document.getElementById('language');
     if (langSel) langSel.value = langPref;
     const lvlSel = document.getElementById('levelSelect');
@@ -6093,6 +6212,19 @@ if (typeof module !== 'undefined' && module.exports) {
     const key = 'act_' + act;
     const tr = t(key);
     return tr !== key ? tr : act;
+  }
+
+  function formatSeatName(vs, seatIdx, viewer) {
+    const p = vs && vs.players ? vs.players[seatIdx] : null;
+    if (!p) return t('seatLabel', { n: seatIdx + 1 });
+    if (seatIdx === viewer) return t('seatYouLabel', { n: seatIdx + 1 });
+    return p.name || t('seatLabel', { n: seatIdx + 1 });
+  }
+
+  function formatSeatWithPos(vs, posLabels, seatIdx, viewer) {
+    const base = formatSeatName(vs, seatIdx, viewer);
+    const pos = posLabels && posLabels[seatIdx];
+    return pos ? `${base} · ${pos}` : base;
   }
 
   function clearConfirmArms() {
@@ -6922,7 +7054,7 @@ if (typeof module !== 'undefined' && module.exports) {
         topLine.className = 'seat-top-line';
         const nm = document.createElement('span');
         nm.className = 'seat-name';
-        nm.textContent = p.name;
+        nm.textContent = formatSeatName(vs, seatIdx, viewer);
         const pos = document.createElement('span');
         pos.className = 'pos-pill' + (posLabels[seatIdx].includes('BTN') ? ' btn-pill' : '');
         pos.textContent = posLabels[seatIdx];
@@ -6997,11 +7129,9 @@ if (typeof module !== 'undefined' && module.exports) {
         const w0 = vs.winners[0];
         turnBanner.textContent = vs.winners.length > 1
           ? t('splitPotText', { n: vs.winners.length })
-          : t('winnerText', { name: vs.players[w0.seat].name, n: formatChips(w0.won) });
+          : t('winnerText', { name: formatSeatWithPos(vs, posLabels, w0.seat, viewer), n: formatChips(w0.won) });
       } else if (vs.turn >= 0) {
-        turnBanner.textContent = vs.turn === viewer
-          ? t('yourTurn') + ' · ' + t('street_' + vs.street)
-          : t('seatTurn', { name: vs.players[vs.turn].name }) + ' · ' + t('street_' + vs.street);
+        turnBanner.textContent = t('seatTurn', { name: formatSeatWithPos(vs, posLabels, vs.turn, viewer) }) + ' · ' + t('street_' + vs.street);
       }
     }
 
@@ -7027,7 +7157,7 @@ if (typeof module !== 'undefined' && module.exports) {
     if (selfInfo && me) {
       selfInfo.replaceChildren();
       const nameSpan = document.createElement('span');
-      nameSpan.textContent = me.name;
+      nameSpan.textContent = formatSeatName(vs, selfSeat, viewer);
       const posSpan = document.createElement('span');
       posSpan.className = 'pos-pill' + (posLabels[selfSeat].includes('BTN') ? ' btn-pill' : '');
       posSpan.textContent = posLabels[selfSeat];
@@ -7085,10 +7215,10 @@ if (typeof module !== 'undefined' && module.exports) {
     }
 
     renderBetControls(vs, viewer);
-    renderResultOverlay(vs);
-    renderScoreboard(vs);
+    renderResultOverlay(vs, viewer, posLabels);
+    renderScoreboard(vs, viewer, posLabels);
     renderTrackerMatrix(vs, viewer);
-    renderActionLog(vs);
+    renderActionLog(vs, viewer, posLabels);
     renderEvalPanel(vs, viewer);
     renderPassCurtain();
 
@@ -7162,7 +7292,7 @@ if (typeof module !== 'undefined' && module.exports) {
     }
   }
 
-  function renderResultOverlay(vs) {
+  function renderResultOverlay(vs, viewer, posLabels) {
     const ov = document.getElementById('handResult');
     if (!ov) return;
     if (!vs.ended || !uiState.showResult) { ov.hidden = true; return; }
@@ -7192,7 +7322,7 @@ if (typeof module !== 'undefined' && module.exports) {
         const main = document.createElement('div');
         main.className = 'win-row-main';
         const left = document.createElement('div');
-        let label = wp ? wp.name : ('S' + w.seat);
+        let label = formatSeatWithPos(vs, posLabels, w.seat, viewer);
         const badges = document.createElement('div');
         badges.className = 'win-badges';
         if (w.scoop) {
@@ -7226,22 +7356,29 @@ if (typeof module !== 'undefined' && module.exports) {
     }
   }
 
-  function renderScoreboard(vs) {
+  function renderScoreboard(vs, viewer, posLabels) {
     const grid = document.getElementById('scoreboardGrid');
     if (grid) {
       grid.replaceChildren();
       for (const p of vs.players) {
         const net = Core.cleanZero(p.stack - p.buyIn);
         const cell = document.createElement('div');
-        cell.className = 'sb-cell';
+        cell.className = 'sb-cell' + (p.seat === viewer ? ' is-self' : '');
+        const head = document.createElement('div');
+        head.className = 'sb-head';
         const nm = document.createElement('span');
         nm.className = 'sb-name';
-        nm.textContent = p.name;
+        nm.textContent = formatSeatName(vs, p.seat, viewer);
+        const pos = document.createElement('span');
+        const posTxt = posLabels && posLabels[p.seat] ? posLabels[p.seat] : '';
+        pos.className = 'pos-pill' + (posTxt.includes('BTN') ? ' btn-pill' : '');
+        pos.textContent = posTxt;
+        head.append(nm, pos);
         const val = document.createElement('span');
         val.className = 'sb-net' + (net > 0 ? ' pos' : net < 0 ? ' neg' : '');
         val.setAttribute('dir', 'ltr');
         val.textContent = (net > 0 ? '+' : '') + formatChips(net);
-        cell.append(nm, val);
+        cell.append(head, val);
         grid.appendChild(cell);
       }
     }
@@ -7303,7 +7440,7 @@ if (typeof module !== 'undefined' && module.exports) {
     }
   }
 
-  function renderActionLog(vs) {
+  function renderActionLog(vs, viewer, posLabels) {
     const ol = document.getElementById('actionLog');
     if (!ol) return;
     ol.replaceChildren();
@@ -7317,7 +7454,7 @@ if (typeof module !== 'undefined' && module.exports) {
         ol.appendChild(sh);
       }
       const li = document.createElement('li');
-      const pName = vs.players[h.seat]?.name || ('S' + h.seat);
+      const pName = formatSeatWithPos(vs, posLabels, h.seat, viewer);
       li.textContent = `${pName}: ${formatActionLabel(h.action)}${h.amount > 0 ? ' ' + formatChips(h.amount) : ''}`;
       ol.appendChild(li);
     }
@@ -7332,18 +7469,33 @@ if (typeof module !== 'undefined' && module.exports) {
 
     const allowed = viewer >= 0 && canUseEvalForSeat(viewer);
     if (!allowed) {
-      if (tag) { tag.textContent = t('evalLocked'); tag.className = 'status-pill'; }
+      if (tag) {
+        tag.disabled = true;
+        tag.setAttribute('aria-pressed', 'false');
+        tag.textContent = t('evalLocked');
+        tag.className = 'status-pill';
+      }
       body.innerHTML = `<p class="eval-empty">${t('evalLocked')}</p>`;
       if (mobileBar) mobileBar.hidden = true;
       return;
     }
     if (!uiState.evalOn) {
-      if (tag) { tag.textContent = t('evalOff'); tag.className = 'status-pill'; }
+      if (tag) {
+        tag.disabled = false;
+        tag.setAttribute('aria-pressed', 'false');
+        tag.textContent = t('evalOff');
+        tag.className = 'status-pill';
+      }
       body.innerHTML = `<p class="eval-empty">${t('evalPrompt')}</p>`;
       if (mobileBar) mobileBar.hidden = true;
       return;
     }
-    if (tag) { tag.textContent = t('evalOn'); tag.className = 'status-pill on'; }
+    if (tag) {
+      tag.disabled = false;
+      tag.setAttribute('aria-pressed', 'true');
+      tag.textContent = t('evalOn');
+      tag.className = 'status-pill on';
+    }
 
     let ev = null;
     if (!vs.ended && viewer >= 0 && uiState.curtainSeat < 0) {
@@ -7700,10 +7852,12 @@ if (typeof module !== 'undefined' && module.exports) {
     document.getElementById('redoBtn').onclick = handleForward;
     document.getElementById('evalToggleBtn').onclick = toggleEval;
     document.getElementById('mEvalBtn').onclick = toggleEval;
+    document.getElementById('evalStatusTag').onclick = toggleEval;
     document.getElementById('newHandBtn').onclick = requestNewHand;
     document.getElementById('mNewBtn').onclick = requestNewHand;
     document.getElementById('resultNextBtn').onclick = () => startNewHand({ keepSession: true });
     document.getElementById('resultReplayBtn').onclick = () => { uiState.showResult = false; renderAll(); };
+    document.getElementById('resultCloseBtn').onclick = () => { uiState.showResult = false; renderAll(); };
     document.getElementById('modeBtn').onclick = openModeDialog;
     document.getElementById('mModeBtn').onclick = openModeDialog;
 

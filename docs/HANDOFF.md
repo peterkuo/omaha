@@ -112,5 +112,18 @@ node C:\projects\webApp\webapp-kit\tools\publish-app.mjs omaha --sync --queue
   - `node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs omaha`：5/5 gates PASS
   - `node tools/state-test.mjs`：PASS 1000 games, 0 errors
 
+## 2026-12-27 版面與互動規範對齊（`POKER-GAME-SPEC.md`）
+- **修正項目**：
+  1. **桌機 >= 960px 左側 100% 全滿屏大牌桌**：透過 CSS Grid ＋ `.workspace { display: contents }` 將 `.topbar` 收進右側欄（`308px–344px`）最上方，左側牌桌從頂到底滿屏延伸（1280×800 實測 `912×782`、右側 `344px`），依視窗寬高自適應放大公牌（`76px`）／底牌（`72px`），6-Max 座位與公牌零重疊且無重複 DOM id；手機 `390×844` 維持精簡頂列＋滿版牌桌＋4 輕分頁 0px 溢出。
+  2. **一致性座位／方位標示（18 語系）**：新增 `seatYouLabel`（18 語系同步補齊 `seatLabel`/`seatYouLabel`），於牌桌座位（`#seatsLayer`/`#selfInfo`）、計分板（`#scoreboardGrid` 含位置膠囊與 `.is-self` 醒目框）、行動紀錄（`#actionLog`）、回合橫幅（`#turnBanner`）與結算明細（`#resultWinners`）統一顯示 `座位 N（你）· 位置`（如 `BTN/SB/BB/UTG/HJ/CO`）。
+  3. **疊牌零遮擋複查**：確認 `.seats-layer` 與 `.hand-result` 皆為 `pointer-events: none`（非疊牌／接龍類，無空槽遮擋問題）。
+  4. **消滅偽按鈕 ＋ 結算彈窗 `×` 關閉鍵**：將評估面板右上角 `#evalStatusTag` 由 `<span>` 改為真正可點擊切換的 `<button type="button">`（同步 `aria-pressed` 與狀態文字）；於 `#handResult` 結算浮動卡右上角新增低調 `#resultCloseBtn`（`×`）關閉鍵，關閉後顯示 `#showResultBtn` 方便先檢視殘餘牌面再復盤／悔棋／開新局。
+  5. **E2E 與離線同步**：更新 `tools/test-e2e-edge.mjs` 納入桌機頂部對齊、右欄寬度、牌面放大、6-Max 座位無重疊、座位與位置一致標示、`#evalStatusTag` 可點擊切換與 `#resultCloseBtn` 驗證，重建 `offline.html`。
+- **驗證結果**：
+  - `node tools/offline.mjs`：已重建
+  - `node --test tools/verify.mjs`：16/16 PASS
+  - `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs C:\projects\webApp\omaha`：0 error(s), 0 warn(s)
+  - `node tools/test-e2e-edge.mjs`：PASS（桌機 `1280×800` `table=912x782`, `side=344`, `boardW=76px`, `heroW=72px`, 0px 溢出；手機 `390×844` 0px 溢出；`evalBtn=OK`, `closeX=OK`, `seatPos=OK`, `errors=0`）
+
 ## 已知限制與下一步
 - 下一步：由總控窗口於 GitHub 冷卻期結束後執行上方一鍵補發布指令，完成建倉、Pages 部署、Local 登記與 `webApps` 公開清單同步。

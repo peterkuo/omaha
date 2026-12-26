@@ -77,6 +77,8 @@
     }
     const verEl = document.getElementById('version');
     if (verEl) verEl.textContent = (typeof RELEASE === 'string' ? RELEASE : 'v001') + ' by TaiOne';
+    const resultCloseBtn = document.getElementById('resultCloseBtn');
+    if (resultCloseBtn) resultCloseBtn.setAttribute('aria-label', t('close'));
     const langSel = document.getElementById('language');
     if (langSel) langSel.value = langPref;
     const lvlSel = document.getElementById('levelSelect');
@@ -163,6 +165,19 @@
     const key = 'act_' + act;
     const tr = t(key);
     return tr !== key ? tr : act;
+  }
+
+  function formatSeatName(vs, seatIdx, viewer) {
+    const p = vs && vs.players ? vs.players[seatIdx] : null;
+    if (!p) return t('seatLabel', { n: seatIdx + 1 });
+    if (seatIdx === viewer) return t('seatYouLabel', { n: seatIdx + 1 });
+    return p.name || t('seatLabel', { n: seatIdx + 1 });
+  }
+
+  function formatSeatWithPos(vs, posLabels, seatIdx, viewer) {
+    const base = formatSeatName(vs, seatIdx, viewer);
+    const pos = posLabels && posLabels[seatIdx];
+    return pos ? `${base} · ${pos}` : base;
   }
 
   function clearConfirmArms() {
@@ -992,7 +1007,7 @@
         topLine.className = 'seat-top-line';
         const nm = document.createElement('span');
         nm.className = 'seat-name';
-        nm.textContent = p.name;
+        nm.textContent = formatSeatName(vs, seatIdx, viewer);
         const pos = document.createElement('span');
         pos.className = 'pos-pill' + (posLabels[seatIdx].includes('BTN') ? ' btn-pill' : '');
         pos.textContent = posLabels[seatIdx];
@@ -1067,11 +1082,9 @@
         const w0 = vs.winners[0];
         turnBanner.textContent = vs.winners.length > 1
           ? t('splitPotText', { n: vs.winners.length })
-          : t('winnerText', { name: vs.players[w0.seat].name, n: formatChips(w0.won) });
+          : t('winnerText', { name: formatSeatWithPos(vs, posLabels, w0.seat, viewer), n: formatChips(w0.won) });
       } else if (vs.turn >= 0) {
-        turnBanner.textContent = vs.turn === viewer
-          ? t('yourTurn') + ' · ' + t('street_' + vs.street)
-          : t('seatTurn', { name: vs.players[vs.turn].name }) + ' · ' + t('street_' + vs.street);
+        turnBanner.textContent = t('seatTurn', { name: formatSeatWithPos(vs, posLabels, vs.turn, viewer) }) + ' · ' + t('street_' + vs.street);
       }
     }
 
@@ -1097,7 +1110,7 @@
     if (selfInfo && me) {
       selfInfo.replaceChildren();
       const nameSpan = document.createElement('span');
-      nameSpan.textContent = me.name;
+      nameSpan.textContent = formatSeatName(vs, selfSeat, viewer);
       const posSpan = document.createElement('span');
       posSpan.className = 'pos-pill' + (posLabels[selfSeat].includes('BTN') ? ' btn-pill' : '');
       posSpan.textContent = posLabels[selfSeat];
@@ -1155,10 +1168,10 @@
     }
 
     renderBetControls(vs, viewer);
-    renderResultOverlay(vs);
-    renderScoreboard(vs);
+    renderResultOverlay(vs, viewer, posLabels);
+    renderScoreboard(vs, viewer, posLabels);
     renderTrackerMatrix(vs, viewer);
-    renderActionLog(vs);
+    renderActionLog(vs, viewer, posLabels);
     renderEvalPanel(vs, viewer);
     renderPassCurtain();
 
@@ -1232,7 +1245,7 @@
     }
   }
 
-  function renderResultOverlay(vs) {
+  function renderResultOverlay(vs, viewer, posLabels) {
     const ov = document.getElementById('handResult');
     if (!ov) return;
     if (!vs.ended || !uiState.showResult) { ov.hidden = true; return; }
@@ -1262,7 +1275,7 @@
         const main = document.createElement('div');
         main.className = 'win-row-main';
         const left = document.createElement('div');
-        let label = wp ? wp.name : ('S' + w.seat);
+        let label = formatSeatWithPos(vs, posLabels, w.seat, viewer);
         const badges = document.createElement('div');
         badges.className = 'win-badges';
         if (w.scoop) {
@@ -1296,22 +1309,29 @@
     }
   }
 
-  function renderScoreboard(vs) {
+  function renderScoreboard(vs, viewer, posLabels) {
     const grid = document.getElementById('scoreboardGrid');
     if (grid) {
       grid.replaceChildren();
       for (const p of vs.players) {
         const net = Core.cleanZero(p.stack - p.buyIn);
         const cell = document.createElement('div');
-        cell.className = 'sb-cell';
+        cell.className = 'sb-cell' + (p.seat === viewer ? ' is-self' : '');
+        const head = document.createElement('div');
+        head.className = 'sb-head';
         const nm = document.createElement('span');
         nm.className = 'sb-name';
-        nm.textContent = p.name;
+        nm.textContent = formatSeatName(vs, p.seat, viewer);
+        const pos = document.createElement('span');
+        const posTxt = posLabels && posLabels[p.seat] ? posLabels[p.seat] : '';
+        pos.className = 'pos-pill' + (posTxt.includes('BTN') ? ' btn-pill' : '');
+        pos.textContent = posTxt;
+        head.append(nm, pos);
         const val = document.createElement('span');
         val.className = 'sb-net' + (net > 0 ? ' pos' : net < 0 ? ' neg' : '');
         val.setAttribute('dir', 'ltr');
         val.textContent = (net > 0 ? '+' : '') + formatChips(net);
-        cell.append(nm, val);
+        cell.append(head, val);
         grid.appendChild(cell);
       }
     }
@@ -1373,7 +1393,7 @@
     }
   }
 
-  function renderActionLog(vs) {
+  function renderActionLog(vs, viewer, posLabels) {
     const ol = document.getElementById('actionLog');
     if (!ol) return;
     ol.replaceChildren();
@@ -1387,7 +1407,7 @@
         ol.appendChild(sh);
       }
       const li = document.createElement('li');
-      const pName = vs.players[h.seat]?.name || ('S' + h.seat);
+      const pName = formatSeatWithPos(vs, posLabels, h.seat, viewer);
       li.textContent = `${pName}: ${formatActionLabel(h.action)}${h.amount > 0 ? ' ' + formatChips(h.amount) : ''}`;
       ol.appendChild(li);
     }
@@ -1402,18 +1422,33 @@
 
     const allowed = viewer >= 0 && canUseEvalForSeat(viewer);
     if (!allowed) {
-      if (tag) { tag.textContent = t('evalLocked'); tag.className = 'status-pill'; }
+      if (tag) {
+        tag.disabled = true;
+        tag.setAttribute('aria-pressed', 'false');
+        tag.textContent = t('evalLocked');
+        tag.className = 'status-pill';
+      }
       body.innerHTML = `<p class="eval-empty">${t('evalLocked')}</p>`;
       if (mobileBar) mobileBar.hidden = true;
       return;
     }
     if (!uiState.evalOn) {
-      if (tag) { tag.textContent = t('evalOff'); tag.className = 'status-pill'; }
+      if (tag) {
+        tag.disabled = false;
+        tag.setAttribute('aria-pressed', 'false');
+        tag.textContent = t('evalOff');
+        tag.className = 'status-pill';
+      }
       body.innerHTML = `<p class="eval-empty">${t('evalPrompt')}</p>`;
       if (mobileBar) mobileBar.hidden = true;
       return;
     }
-    if (tag) { tag.textContent = t('evalOn'); tag.className = 'status-pill on'; }
+    if (tag) {
+      tag.disabled = false;
+      tag.setAttribute('aria-pressed', 'true');
+      tag.textContent = t('evalOn');
+      tag.className = 'status-pill on';
+    }
 
     let ev = null;
     if (!vs.ended && viewer >= 0 && uiState.curtainSeat < 0) {
@@ -1770,10 +1805,12 @@
     document.getElementById('redoBtn').onclick = handleForward;
     document.getElementById('evalToggleBtn').onclick = toggleEval;
     document.getElementById('mEvalBtn').onclick = toggleEval;
+    document.getElementById('evalStatusTag').onclick = toggleEval;
     document.getElementById('newHandBtn').onclick = requestNewHand;
     document.getElementById('mNewBtn').onclick = requestNewHand;
     document.getElementById('resultNextBtn').onclick = () => startNewHand({ keepSession: true });
     document.getElementById('resultReplayBtn').onclick = () => { uiState.showResult = false; renderAll(); };
+    document.getElementById('resultCloseBtn').onclick = () => { uiState.showResult = false; renderAll(); };
     document.getElementById('modeBtn').onclick = openModeDialog;
     document.getElementById('mModeBtn').onclick = openModeDialog;
 
