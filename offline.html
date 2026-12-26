@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f4f1e8">
-  <meta name="description" content="Omaha Poker — free casual 2–6 player Pot-Limit Omaha (PLO), PLO Hi-Lo 8-or-Better, No-Limit, Limit &amp; 5-Card PLO with strict 2+3 evaluator &amp; card highlight, blocker matrix, Lv.1–6 AI, live eval, 10 classic puzzles, zero-trust Mental Poker P2P, and offline HTML.">
+  <meta name="description" content="Omaha Poker — free casual 2–6 player Pot-Limit Omaha (PLO), PLO Hi-Lo 8-or-Better, No-Limit, Limit &amp; 5-Card PLO with strict 2+3 evaluator &amp; card highlight, blocker matrix, Lv.1–6 AI, live eval, 10 classic puzzles, SRA-verified P2P, and offline HTML.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Omaha Poker">
-  <meta property="og:description" content="Casual virtual-chip Omaha Poker (2–6 seats): exact 2+3 PLO &amp; Hi-Lo 8-or-Better split pots, 5-Card PLO, 4×13 blocker tracker, Lv.1–6 AI, 10 puzzles, and zero-trust Mental Poker P2P.">
+  <meta property="og:description" content="Casual virtual-chip Omaha Poker (2–6 seats): exact 2+3 PLO &amp; Hi-Lo 8-or-Better split pots, 5-Card PLO, 4×13 blocker tracker, Lv.1–6 AI, 10 puzzles, and SRA-verified P2P.">
   <title>Omaha Poker</title>
   <meta name="robots" content="noindex">
   <style>
@@ -358,8 +358,17 @@ html[data-felt="linen"] .pot-pill.main-pot strong { color: #7a4b00; }
   padding: 5px 10px; border-radius: 9px; background: var(--felt-chip);
   border: 1px solid var(--gold); font-size: 0.76rem; flex-shrink: 0;
 }
-.puzzle-text { display: flex; flex-direction: column; min-width: 0; }
+.puzzle-text { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
 .puzzle-text span { color: var(--felt-muted); font-size: 0.71rem; }
+.puzzle-tip {
+  margin-top: 2px; padding: 4px 7px; border-radius: 6px;
+  background: rgba(229, 184, 85, 0.22); border-left: 3px solid var(--gold);
+  color: var(--felt-ink); font-size: 0.72rem; line-height: 1.35;
+}
+
+.confirm-armed {
+  background: #b83227 !important; color: #fbf9f4 !important; border-color: #8f2219 !important;
+}
 
 /* Bottom Self Zone */
 .self-zone {
@@ -529,30 +538,37 @@ html[data-felt="linen"] .q-btn.allin-btn { color: #9c2218; }
 .eval-mini-cards .pcard-svg { width: 30px; height: 42px; }
 .eval-plus { font-weight: 800; color: var(--muted); padding: 0 2px; font-size: 0.85rem; }
 
-/* End-of-Hand Overlay */
+/* End-of-Hand Non-Blocking Floating Result Bar (keeps 2+3 board & showdown cards visible) */
 .hand-result {
-  position: absolute; inset: 0; background: rgba(15, 22, 18, 0.72);
-  display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 20; backdrop-filter: blur(2px);
+  position: absolute; left: 8px; right: 8px; bottom: 8px; top: auto;
+  background: none; pointer-events: none;
+  display: flex; align-items: flex-end; justify-content: center; padding: 0; z-index: 20;
 }
 .result-card {
-  width: min(470px, 100%); max-height: 92%; overflow-y: auto;
-  background: var(--surface); color: var(--ink); border: 1px solid var(--line);
-  border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; text-align: center;
+  pointer-events: auto;
+  width: min(540px, 100%); max-height: 54%; overflow-y: auto;
+  background: rgba(251, 249, 244, 0.96); color: var(--ink); border: 1.5px solid var(--gold);
+  border-radius: 13px; padding: 10px 14px; display: flex; flex-direction: column; gap: 6px; text-align: center;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.34);
 }
-.result-title { margin: 0; font-size: 1.12rem; }
-.result-sub { margin: 0; color: var(--muted); font-size: 0.82rem; }
-.result-crypto { font-size: 0.76rem; padding: 3px 8px; border-radius: 999px; background: #e1f2e7; color: #1f6b43; align-self: center; font-weight: 700; }
+.result-title { margin: 0; font-size: 1.0rem; }
+.result-sub { margin: 0; color: var(--muted); font-size: 0.78rem; }
+.result-crypto { font-size: 0.74rem; padding: 2px 8px; border-radius: 999px; background: #e1f2e7; color: #1f6b43; align-self: center; font-weight: 700; }
 .result-crypto.fail { background: #fbe6e4; color: #9c2218; }
 .result-winners { display: flex; flex-direction: column; gap: 5px; }
 .win-row {
-  display: flex; align-items: center; justify-content: space-between; gap: 6px;
-  padding: 6px 10px; border-radius: 8px; background: var(--surface-2); font-size: 0.80rem; text-align: left;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  padding: 5px 9px; border-radius: 8px; background: var(--surface-2); font-size: 0.78rem; text-align: left;
 }
+.win-row-main { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; flex: 1; }
+.win-cards { display: inline-flex; align-items: center; flex-shrink: 0; }
+.win-cards .pcard-svg { width: 26px; height: 37px; margin-left: -4px; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.22)); }
+.win-cards .pcard-svg:first-child { margin-left: 0; }
 .win-row strong { color: #1f6b43; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .win-badges { display: inline-flex; gap: 4px; flex-wrap: wrap; }
 .scoop-pill { background: #e5b855; color: #1f1b15; padding: 0 5px; border-radius: 4px; font-size: 0.65rem; font-weight: 800; }
-.result-board { display: flex; gap: 4px; justify-content: center; flex-wrap: wrap; }
-.result-board .pcard-svg { width: 40px; height: 56px; }
+.result-board { display: flex; gap: 3px; justify-content: center; flex-wrap: wrap; }
+.result-board .pcard-svg { width: 32px; height: 45px; }
 .result-actions { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
 
 /* Pass Curtain & Fatal Overlay */
@@ -584,6 +600,14 @@ html[data-felt="linen"] .q-btn.allin-btn { color: #9c2218; }
 }
 .seg-btn.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .field-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 0.84rem; }
+.adv-rules-details {
+  border: 1px solid var(--line); border-radius: 9px; padding: 6px 10px; background: var(--bg);
+}
+.adv-rules-details summary {
+  font-size: 0.82rem; font-weight: 700; color: var(--accent); cursor: pointer; padding: 2px 0;
+}
+.adv-rules-details[open] summary { margin-bottom: 8px; }
+
 .rules-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
 .field-check { display: flex; flex-direction: column; gap: 3px; font-size: 0.80rem; }
 .switch-row { display: flex; align-items: center; gap: 8px; font-size: 0.82rem; cursor: pointer; min-height: 32px; }
@@ -629,7 +653,7 @@ html[data-felt="linen"] .q-btn.allin-btn { color: #9c2218; }
 .mobile-tabs { display: none; }
 
 .app-toast {
-  position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%);
+  position: fixed; top: calc(env(safe-area-inset-top, 0px) + 54px); bottom: auto; left: 50%; transform: translateX(-50%);
   margin: 0; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--accent);
   background: #1f2a25; color: #f4f1e8; font-size: 0.82rem; font-weight: 600;
   box-shadow: 0 6px 20px rgba(0,0,0,0.28); max-width: calc(100vw - 24px); text-align: center;
@@ -637,14 +661,14 @@ html[data-felt="linen"] .q-btn.allin-btn { color: #9c2218; }
 
 /* Mobile Responsive Full-Viewport + 4 Bottom Tabs (<= 959px) */
 @media (max-width: 959px) {
-  .topbar { padding: 4px 8px; gap: 4px; }
+  .topbar { padding: 4px 8px; gap: 6px; }
   .brand-row { gap: 5px; }
-  .app-title { font-size: 0.94rem; }
+  .app-title { font-size: 0.96rem; }
   .mode-badge { display: none; }
-  .version-tag { font-size: 0.66rem; }
-  .level-select { min-width: 60px; padding: 0 4px; font-size: 0.76rem; }
-  .lang-select { min-width: 7.4rem; padding: 0 4px; font-size: 0.76rem; }
-  .icon-btn { width: 34px; height: 34px; min-width: 34px; }
+  .version-tag { font-size: 0.68rem; }
+  .level-select { min-width: 68px; height: 40px; padding: 0 6px; font-size: 0.80rem; }
+  .lang-select { min-width: 7.4rem; padding: 0 6px; font-size: 0.80rem; }
+  .icon-btn { width: 40px; height: 40px; min-width: 40px; }
 
   .workspace { display: flex; flex-direction: column; padding: 4px 4px 2px; gap: 0; overflow: hidden; }
   .workspace[data-tab="table"] .pane-side { display: none; }
@@ -671,7 +695,7 @@ html[data-felt="linen"] .q-btn.allin-btn { color: #9c2218; }
 
   .table-felt { padding: 4px 5px 5px; border-radius: 10px; gap: 3px; }
   .casual-badge { display: none; }
-  .oval-arena { margin: 10px 3px 3px; border-width: 4px; min-height: 220px; }
+  .oval-arena { margin: 8px 3px 2px; border-width: 4px; min-height: 185px; }
   .seat-node { min-width: 64px; max-width: 92px; }
   .seat-chip { padding: 2px 4px; font-size: 0.62rem; border-radius: 7px; }
   .seat-name { max-width: 48px; }
@@ -686,21 +710,21 @@ html[data-felt="linen"] .q-btn.allin-btn { color: #9c2218; }
   /* Full-width centered hero card row above bet controls -> big legible 4 or 5 cards, 0px overflow! */
   .self-zone { padding: 5px 6px; gap: 4px; }
   .self-play-row { flex-direction: column; align-items: stretch; gap: 5px; }
-  .hero-hole { min-height: 68px; gap: 6px; }
-  .hero-hole .pcard-svg { width: 49px; height: 70px; }
-  .hero-hole.five-cards .pcard-svg { width: 45px; height: 64px; }
+  .hero-hole { min-height: 64px; gap: 6px; }
+  .hero-hole .pcard-svg { width: 47px; height: 67px; }
+  .hero-hole.five-cards .pcard-svg { width: 43px; height: 61px; }
   .combo-legend { font-size: 0.62rem; }
-  .quick-bet-row { gap: 3px; }
-  .q-btn { height: 29px; font-size: 0.70rem; }
-  .bet-num-input { width: 64px; height: 28px; font-size: 0.74rem; }
-  .primary-action-row { gap: 4px; }
-  .act-btn { min-height: 38px; font-size: 0.78rem; padding: 0 5px; }
+  .quick-bet-row { gap: 4px; }
+  .q-btn { height: 36px; min-height: 36px; font-size: 0.73rem; }
+  .bet-num-input { width: 66px; height: 32px; font-size: 0.76rem; }
+  .primary-action-row { gap: 5px; }
+  .act-btn { min-height: 44px; font-size: 0.82rem; padding: 0 6px; }
 
   .mobile-quick-bar {
-    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding-top: 2px;
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; flex-shrink: 0;
   }
   .mq-btn {
-    min-height: 30px; min-width: 0; border-radius: 7px; border: 1px solid var(--felt-border);
+    min-height: 36px; min-width: 0; border-radius: 7px; border: 1px solid var(--felt-border);
     background: var(--felt-chip); color: var(--felt-ink); font-size: 0.70rem; font-weight: 700;
     cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 3px;
   }
@@ -710,8 +734,8 @@ html[data-felt="linen"] .q-btn.allin-btn { color: #9c2218; }
     padding: 4px 6px 6px; border-top: 1px solid var(--line); background: var(--bg); flex-shrink: 0;
   }
   .tab-btn {
-    min-height: 40px; min-width: 0; border: 1px solid var(--line); border-radius: 9px;
-    background: var(--surface); color: var(--muted); font-size: 0.80rem; font-weight: 700;
+    min-height: 44px; min-width: 0; border: 1px solid var(--line); border-radius: 9px;
+    background: var(--surface); color: var(--muted); font-size: 0.82rem; font-weight: 700;
     cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .tab-btn.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
@@ -729,11 +753,10 @@ html[data-felt="linen"] .q-btn.allin-btn { color: #9c2218; }
       <div class="brand-row">
         <h1 id="appTitle" class="app-title" data-text="appTitle">Omaha Poker</h1>
         <span id="modeBadge" class="mode-badge" data-text="modeSolo">Solo vs AI</span>
-        <span id="version" class="version-tag" dir="ltr">v001 by TaiOne</span>
+        <span id="version" class="version-tag" dir="ltr">v002 by TaiOne</span>
       </div>
       <div class="top-controls">
         <select id="levelSelect" class="ctrl-select level-select" aria-label="AI Difficulty"></select>
-        <select id="language" class="ctrl-select lang-select" aria-label="Language"></select>
         <button id="shareBtn" type="button" class="icon-btn" aria-label="Share" aria-haspopup="dialog" title="Share">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M15 5l5 5-5 5"/>
@@ -763,6 +786,15 @@ html[data-felt="linen"] .q-btn.allin-btn { color: #9c2218; }
             </div>
           </div>
 
+          <!-- Mobile quick toolbar strip (top of felt, away from bet controls & bottom tabs to prevent mis-taps) -->
+          <div class="mobile-quick-bar">
+            <button id="mUndoBtn" type="button" class="mq-btn" data-text="undo">↶ Undo</button>
+            <button id="mEvalBtn" type="button" class="mq-btn" data-text="evalBtn">◎ Eval</button>
+            <button id="mPuzzleBtn" type="button" class="mq-btn" aria-haspopup="dialog" data-text="puzzles">Puzzles</button>
+            <button id="mNewBtn" type="button" class="mq-btn" data-text="newHand">↺ New</button>
+            <button id="mModeBtn" type="button" class="mq-btn" aria-haspopup="dialog" data-text="modeMenu">☰ Mode</button>
+          </div>
+
           <!-- Dynamic Poker Oval Table -->
           <div id="ovalArena" class="oval-arena">
             <div id="seatsLayer" class="seats-layer" aria-label="Players"></div>
@@ -784,6 +816,7 @@ html[data-felt="linen"] .q-btn.allin-btn { color: #9c2218; }
             <div class="puzzle-text">
               <strong id="puzzleTitle"></strong>
               <span id="puzzleDesc"></span>
+              <div id="puzzleTip" class="puzzle-tip" hidden></div>
             </div>
             <button id="puzzleHintBtn" type="button" class="mini-btn" data-text="hint">Hint</button>
           </div>
@@ -815,7 +848,7 @@ html[data-felt="linen"] .q-btn.allin-btn { color: #9c2218; }
                 </div>
                 <div class="slider-row">
                   <input id="betSlider" class="bet-slider" type="range" min="20" max="2000" step="10" value="40" aria-label="Bet amount">
-                  <input id="betInput" class="bet-num-input" type="number" min="20" max="2000" step="10" value="40" aria-label="Bet chips" dir="ltr">
+                  <input id="betInput" class="bet-num-input" type="number" min="20" max="2000" step="1" value="40" aria-label="Bet chips" dir="ltr">
                 </div>
                 <div class="primary-action-row">
                   <button id="foldBtn" type="button" class="act-btn fold-btn" data-text="fold">Fold</button>
@@ -823,14 +856,6 @@ html[data-felt="linen"] .q-btn.allin-btn { color: #9c2218; }
                   <button id="raiseBetBtn" type="button" class="act-btn primary raise-btn" data-text="bet">Bet</button>
                 </div>
               </div>
-            </div>
-
-            <!-- Mobile quick toolbar strip (prevents switching tabs for high-frequency actions!) -->
-            <div class="mobile-quick-bar">
-              <button id="mUndoBtn" type="button" class="mq-btn" data-text="undo">↶ Undo</button>
-              <button id="mEvalBtn" type="button" class="mq-btn" data-text="evalBtn">◎ Eval</button>
-              <button id="mNewBtn" type="button" class="mq-btn" data-text="newHand">↺ New</button>
-              <button id="mModeBtn" type="button" class="mq-btn" aria-haspopup="dialog" data-text="modeMenu">☰ Mode</button>
             </div>
           </div>
 
@@ -861,6 +886,7 @@ html[data-felt="linen"] .q-btn.allin-btn { color: #9c2218; }
             <button id="redoBtn" type="button" class="tool-btn" data-text="forward">↷ Forward</button>
           </div>
           <button id="evalToggleBtn" type="button" class="tool-btn eval-btn" aria-pressed="false" data-text="evalBtn">◎ Eval</button>
+          <button id="topPuzzleBtn" type="button" class="tool-btn" aria-haspopup="dialog" data-text="puzzles">Puzzles</button>
           <button id="newHandBtn" type="button" class="tool-btn" data-text="newHand">↺ New</button>
           <button id="modeBtn" type="button" class="tool-btn" aria-haspopup="dialog" data-text="modeMenu">☰ Mode</button>
         </div>
@@ -1014,55 +1040,43 @@ html[data-felt="linen"] .q-btn.allin-btn { color: #9c2218; }
           <button type="button" class="seg-btn" data-preset="flo" data-text="presetFLO">Limit</button>
           <button type="button" class="seg-btn" data-preset="plo5" data-text="presetPLO5">5-Card PLO</button>
         </div>
-        <div class="rules-grid">
-          <label class="field-check"><span data-text="ruleLimitType">Betting Limit</span>
-            <select id="rLimitType" class="ctrl-select">
-              <option value="pot" data-text="limitPot">Pot-Limit</option>
-              <option value="no" data-text="limitNo">No-Limit</option>
-              <option value="fixed" data-text="limitFixed">Fixed-Limit</option>
-            </select>
-          </label>
-          <label class="field-check"><span data-text="ruleHoleCount">Hole Cards</span>
-            <select id="rHoleCount" class="ctrl-select">
-              <option value="4" data-text="holes4">4 Cards (Classic)</option>
-              <option value="5" data-text="holes5">5 Cards (Big O / PLO5)</option>
-            </select>
-          </label>
-          <label class="field-check"><span data-text="ruleBuyIn">Starting stack</span>
-            <select id="rBuyInBB" class="ctrl-select">
-              <option value="50">50 BB</option>
-              <option value="100" selected>100 BB</option>
-              <option value="200">200 BB</option>
-            </select>
-          </label>
-          <label class="field-check"><span data-text="ruleBlinds">Blinds (SB/BB)</span>
-            <select id="rBlinds" class="ctrl-select">
-              <option value="5/10">5 / 10</option>
-              <option value="10/20" selected>10 / 20</option>
-              <option value="25/50">25 / 50</option>
-              <option value="50/100">50 / 100</option>
-            </select>
-          </label>
-          <label class="switch-row"><input id="rHiLo" type="checkbox"><span data-text="ruleHiLo">Hi-Lo 8-or-Better Split</span></label>
-          <label class="switch-row"><input id="rAnteEnabled" type="checkbox"><span data-text="ruleAnte">Enable Ante</span></label>
-          <label class="switch-row"><input id="rTourney" type="checkbox"><span data-text="ruleTourney">Tournament escalating blinds</span></label>
-          <label class="switch-row"><input id="rMuckLosing" type="checkbox" checked><span data-text="ruleMuck">Auto-muck losing hands</span></label>
-        </div>
-      </div>
-
-      <div class="form-section">
-        <h3 data-text="appearance">Appearance</h3>
-        <div class="rules-grid">
-          <label class="field-check"><span data-text="feltTheme">Table felt</span>
-            <select id="feltSelect" class="ctrl-select">
-              <option value="pine" data-text="feltPine">Pine Green</option>
-              <option value="linen" data-text="feltLinen">Warm Linen</option>
-              <option value="navy" data-text="feltNavy">Deep Navy</option>
-              <option value="dark" data-text="feltDark">Low-Glare Dark</option>
-            </select>
-          </label>
-          <label class="switch-row"><input id="fourColorToggle" type="checkbox"><span data-text="fourColor">4-Color suits (colorblind-friendly)</span></label>
-        </div>
+        <details class="adv-rules-details">
+          <summary data-text="advancedRules">Advanced Rules (Limits, Blinds, Ante)</summary>
+          <div class="rules-grid">
+            <label class="field-check"><span data-text="ruleLimitType">Betting Limit</span>
+              <select id="rLimitType" class="ctrl-select">
+                <option value="pot" data-text="limitPot">Pot-Limit</option>
+                <option value="no" data-text="limitNo">No-Limit</option>
+                <option value="fixed" data-text="limitFixed">Fixed-Limit</option>
+              </select>
+            </label>
+            <label class="field-check"><span data-text="ruleHoleCount">Hole Cards</span>
+              <select id="rHoleCount" class="ctrl-select">
+                <option value="4" data-text="holes4">4 Cards (Classic)</option>
+                <option value="5" data-text="holes5">5 Cards (Big O / PLO5)</option>
+              </select>
+            </label>
+            <label class="field-check"><span data-text="ruleBuyIn">Starting stack</span>
+              <select id="rBuyInBB" class="ctrl-select">
+                <option value="50">50 BB</option>
+                <option value="100" selected>100 BB</option>
+                <option value="200">200 BB</option>
+              </select>
+            </label>
+            <label class="field-check"><span data-text="ruleBlinds">Blinds (SB/BB)</span>
+              <select id="rBlinds" class="ctrl-select">
+                <option value="5/10">5 / 10</option>
+                <option value="10/20" selected>10 / 20</option>
+                <option value="25/50">25 / 50</option>
+                <option value="50/100">50 / 100</option>
+              </select>
+            </label>
+            <label class="switch-row"><input id="rHiLo" type="checkbox"><span data-text="ruleHiLo">Hi-Lo 8-or-Better Split</span></label>
+            <label class="switch-row"><input id="rAnteEnabled" type="checkbox"><span data-text="ruleAnte">Enable Ante</span></label>
+            <label class="switch-row"><input id="rTourney" type="checkbox"><span data-text="ruleTourney">Tournament escalating blinds</span></label>
+            <label class="switch-row"><input id="rMuckLosing" type="checkbox" checked><span data-text="ruleMuck">Auto-muck losing hands</span></label>
+          </div>
+        </details>
       </div>
     </div>
     <div class="modal-actions">
@@ -1128,6 +1142,9 @@ html[data-felt="linen"] .q-btn.allin-btn { color: #9c2218; }
       <section class="help-pref">
         <h3 data-text="appearance">Appearance</h3>
         <div class="rules-grid">
+          <label class="field-check"><span data-text="language">Language</span>
+            <select id="language" class="ctrl-select lang-select" aria-label="Language"></select>
+          </label>
           <label class="field-check"><span data-text="feltTheme">Table felt</span>
             <select id="helpFeltSelect" class="ctrl-select">
               <option value="pine" data-text="feltPine">Pine Green</option>
@@ -1194,7 +1211,7 @@ SOFTWARE.</pre></details>
   <!-- Non-shifting Top-Layer Manual Popover Toast -->
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -1335,11 +1352,28 @@ const messages = {
     assistOff: 'Off',
     assistAll: 'All players',
     assistSeat0: 'Seat 1 only',
-    p2pCryptoNote: 'Zero-trust Mental Poker (SRA): encrypted 4/5-card hole dealing + progressive Flop/Turn/River public flips. AI seats run transparently on the host device.',
+    p2pCryptoNote: 'Host-dealt SRA shuffle: 257-bit Mental Poker SRA shuffling with automatic post-hand proof verification. AI seats run transparently on the host device.',
     createRoom: 'Create Room',
     joinRoom: 'Join',
     spectate: 'Spectate',
     roomCodeRequired: 'Enter a 4-character room code first.',
+    roomConnecting: 'Connecting to room {code}…',
+    p2pSignalError: 'Signaling server error — check connection and retry.',
+    p2pSignalClosed: 'Signaling connection closed.',
+    p2pHostClosed: 'Host left — room closed.',
+    advancedRules: 'Advanced Rules (Limits, Blinds, Ante)',
+    confirmNewHand: 'Hand in progress — tap again to deal a new hand.',
+    confirmResetScores: 'Tap Reset again to clear saved stats.',
+    act_fold: 'Fold',
+    act_check: 'Check',
+    act_call: 'Call',
+    act_bet: 'Bet',
+    act_raise: 'Raise',
+    act_allin: 'All-In',
+    act_sb: 'SB',
+    act_bb: 'BB',
+    act_ante: 'Ante',
+    act_uncalled: 'Uncalled',
     transportLabel: 'Transport',
     transportWebrtc: 'WebRTC (PeerJS Cloud)',
     transportLocal: 'Same-Browser Tabs',
@@ -1453,7 +1487,7 @@ const messages = {
     pz8Tip: 'If another A-2 splits low with you, you only get 25% of the pot against a big bet.',
     pz9Title: '9. Nut Flush Blocker on River',
     pz9Desc: 'You hold ♣A with 3 clubs on board and no second club.',
-    pz9Tip: 'Holding the ♣A blocks every nut flush — great spot to check-control or pressure.',
+    pz9Tip: 'Holding the ♣A blocks every nut flush — fire a river bet to pressure capped hands off the pot.',
     pz10Title: '10. 5-Card PLO Monster Draw',
     pz10Desc: '5-Card PLO flop: still strictly 2 hole + 3 board cards!',
     pz10Tip: 'Nut flush draw + wrap + overcards shines even in 5-Card PLO.',
@@ -1461,7 +1495,7 @@ const messages = {
     helpPots: '<strong>Pot-Limit &amp; Hi-Lo 8-or-Better:</strong> In PLO, the maximum raise is <strong>call first, then raise by the new pot</strong> (maxRaiseTo = currentBet + pot + call). In <strong>PLO8</strong>, a qualifying low needs 5 distinct cards ≤ 8 (A = 1); if nobody qualifies, High wins 100%. Odd chips go to High, then clockwise from the dealer button.',
     helpUndo: '<strong>Undo &amp; Forward:</strong> Against AI, <strong>↶ Undo</strong> is always allowed immediately. Between human players (Pass &amp; Play or P2P), undo sends a request that the opponent can accept or decline.',
     helpEval: '<strong>◎ Eval &amp; Blockers:</strong> Turn on <strong>◎ Eval</strong> for exact 2+3 hand reading, nut draw outs, equity %, pot odds %, PLO max raise, and opponent-level win estimate. Use the <strong>Cards</strong> 4×13 matrix to track known blockers.',
-    helpCrypto: '<strong>Zero-Trust P2P (SRA):</strong> Online rooms encrypt and shuffle the deck using commutative <strong>Mental Poker SRA</strong> arithmetic (257-bit safe prime), dealing 4/5 hole cards privately and flipping Flop/Turn/River progressively. Proofs verify automatically after each hand.',
+    helpCrypto: '<strong>SRA-Verified P2P:</strong> Online rooms run host-side 257-bit <strong>Mental Poker SRA</strong> shuffling and verify the deck commitment proof automatically after each hand.',
     helpLeisure: '<strong>Casual Play Only:</strong> This app uses <strong>virtual chips exclusively</strong> with free instant rebuy when busted. No real money, deposits, cash-outs, or gambling links.'
   },
   'zh-TW': {
@@ -1597,11 +1631,28 @@ const messages = {
     assistOff: '關閉',
     assistAll: '全員可開',
     assistSeat0: '僅座位 1 可開',
-    p2pCryptoNote: '零信任 Mental Poker（SRA）：加密發 4/5 張底牌＋逐街翻開 Flop/Turn/River 公牌。AI 座位由房主端透明代跑。',
+    p2pCryptoNote: '房主端 SRA 加密洗牌：以 257-bit Mental Poker SRA 洗牌並於每局結束自動驗證牌局承諾證明。AI 座位由房主端透明代跑。',
     createRoom: '建立房間',
     joinRoom: '加入',
     spectate: '觀戰',
     roomCodeRequired: '請先輸入 4 碼房號。',
+    roomConnecting: '正在連線至房間 {code}…',
+    p2pSignalError: '信令伺服器連線異常，請檢查網路後重試。',
+    p2pSignalClosed: '信令連線已中斷。',
+    p2pHostClosed: '房主已離開，房間已關閉。',
+    advancedRules: '進階規則（限額、盲注、前注）',
+    confirmNewHand: '牌局進行中，再按一次確認開新一局。',
+    confirmResetScores: '再按一次確認將累積戰績歸零。',
+    act_fold: '棄牌',
+    act_check: '過牌',
+    act_call: '跟注',
+    act_bet: '下注',
+    act_raise: '加注',
+    act_allin: '全下',
+    act_sb: '小盲',
+    act_bb: '大盲',
+    act_ante: '前注',
+    act_uncalled: '退回未跟注',
     transportLabel: '連線方式',
     transportWebrtc: 'WebRTC（PeerJS 雲端）',
     transportLocal: '同瀏覽器多分頁實測',
@@ -1715,7 +1766,7 @@ const messages = {
     pz8Tip: '若與他家同持 A-2 平分低池（俗稱 Quartered），面對大注僅能分回 25% 容易倒虧。',
     pz9Title: '9. 河牌堅果同花阻擋牌',
     pz9Desc: '桌面 3 張梅花，手握單張 ♣A（無第 2 張梅花）。',
-    pz9Tip: '單張 ♣A 阻擋了對手所有堅果梅花同花，適合控池或運用阻擋牌施壓。',
+    pz9Tip: '單張 ♣A 阻擋了對手所有堅果梅花同花，河牌應主動下注施壓逼退次強牌型。',
     pz10Title: '10. 5 張奧馬哈超大聽牌',
     pz10Desc: '5-Card PLO 翻牌，依然嚴守 2 張底牌＋3 張公牌！',
     pz10Tip: '堅果同花聽牌＋Wrap＋高張在 5 張奧馬哈同樣威力十足。',
@@ -1723,7 +1774,7 @@ const messages = {
     helpPots: '<strong>底池限注與高低分池：</strong>PLO 最大加注公式為<strong>先跟注進底池，再押上新底池總額</strong>（maxRaiseTo = currentBet + pot + call）。<strong>PLO8 高低分池</strong>須用 2+3 湊出 5 張不重複且 ≤ 8 的低牌（A 算 1）；若無人合格，由高牌獨拿 100%！奇數零頭籌碼先歸高牌半池，平手零頭依莊位順時針分發。',
     helpUndo: '<strong>悔棋與前進：</strong>對戰電腦時，<strong>↶ 悔棋</strong>永遠無條件立即同意；真人之間（同機傳玩／線上 P2P）則採請求制，由對方選擇接受或拒絕。',
     helpEval: '<strong>◎ 即時評估與記牌：</strong>開啟 <strong>◎ 評估</strong> 可檢視精確 2+3 成牌、高低牌資格、堅果聽牌 Outs、勝率、底池賠率與 PLO 滿池上限；切換至<strong>「記牌」</strong>4×13 矩陣即可追蹤阻擋牌。',
-    helpCrypto: '<strong>零信任 P2P（SRA）：</strong>線上房間採用可交換加密 <strong>Mental Poker SRA</strong>（257-bit 安全質數），私密發 4/5 張底牌並逐街公開翻開 Flop/Turn/River，每局結束自動驗證證明。',
+    helpCrypto: '<strong>SRA 驗證 P2P：</strong>線上房間由房主端以 257-bit <strong>Mental Poker SRA</strong> 加密洗牌，並於每局結束自動驗證牌局承諾證明。',
     helpLeisure: '<strong>純休閒免費娛樂：</strong>本遊戲<strong>僅使用虛擬籌碼</strong>，歸零可一鍵免費補充。零真錢、零儲值、零兌換、零賭博導流。'
   },
   'zh-CN': {
@@ -1859,11 +1910,28 @@ const messages = {
     assistOff: '关闭',
     assistAll: '全员可开',
     assistSeat0: '仅座位 1 可开',
-    p2pCryptoNote: '零信任 Mental Poker（SRA）：加密发 4/5 张底牌＋逐街翻开 Flop/Turn/River 公牌。AI 座位由房主端透明代跑。',
+    p2pCryptoNote: '房主端 SRA 加密洗牌：以 257-bit Mental Poker SRA 洗牌并于每局结束自动验证牌局承诺证明。AI 座位由房主端透明代跑。',
     createRoom: '创建房间',
     joinRoom: '加入',
     spectate: '观战',
     roomCodeRequired: '请先输入 4 位房号。',
+    roomConnecting: '正在连接至房间 {code}…',
+    p2pSignalError: '信令服务器连接异常，请检查网络后重试。',
+    p2pSignalClosed: '信令连接已断开。',
+    p2pHostClosed: '房主已离开，房间已关闭。',
+    advancedRules: '进阶规则（限额、盲注、前注）',
+    confirmNewHand: '牌局进行中，再按一次确认开新一局。',
+    confirmResetScores: '再按一次确认将累计战绩归零。',
+    act_fold: '弃牌',
+    act_check: '过牌',
+    act_call: '跟注',
+    act_bet: '下注',
+    act_raise: '加注',
+    act_allin: '全下',
+    act_sb: '小盲',
+    act_bb: '大盲',
+    act_ante: '前注',
+    act_uncalled: '退回未跟注',
     transportLabel: '连接方式',
     transportWebrtc: 'WebRTC（PeerJS 云端）',
     transportLocal: '同浏览器多标签实测',
@@ -1977,7 +2045,7 @@ const messages = {
     pz8Tip: '若与他家同持 A-2 平分低池，面对大注仅能分回 25%。',
     pz9Title: '9. 河牌坚果同花阻挡牌',
     pz9Desc: '桌面 3 张梅花，手握单张 ♣A（无第 2 张梅花）。',
-    pz9Tip: '单张 ♣A 阻挡了对手所有坚果梅花同花，适合控池或运用阻挡牌施压。',
+    pz9Tip: '单张 ♣A 阻挡了对手所有坚果梅花同花，河牌应主动下注施压逼退次强牌型。',
     pz10Title: '10. 5 张奥马哈超大听牌',
     pz10Desc: '5-Card PLO 翻牌，依然严守 2 张底牌＋3 张公牌！',
     pz10Tip: '坚果同花听牌＋Wrap＋高张在 5 张奥马哈同样威力十足。',
@@ -1985,7 +2053,7 @@ const messages = {
     helpPots: '<strong>底池限注与高低分池：</strong>PLO 最大加注为<strong>先跟注进底池，再押上新底池总额</strong>（maxRaiseTo = currentBet + pot + call）。<strong>PLO8 高低分池</strong>须用 2+3 凑出 5 张不重复且 ≤ 8 的低牌（A 算 1）；若无人合格，高牌独拿 100%！',
     helpUndo: '<strong>悔棋与前进：</strong>对战电脑时，<strong>↶ 悔棋</strong>永远无条件同意；真人之间则由对方接受或拒绝。',
     helpEval: '<strong>◎ 实时评估与记牌：</strong>开启 <strong>◎ 评估</strong> 可查看精确 2+3 成牌、高低牌资格、坚果听牌 Outs、胜率、底池赔率与 PLO 满池上限；切换至<strong>“记牌”</strong>4×13 矩阵可追踪阻挡牌。',
-    helpCrypto: '<strong>零信任 P2P（SRA）：</strong>在线房间采用可交换加密 <strong>Mental Poker SRA</strong>（257-bit 安全质数），私密发牌并逐街公开翻牌，局后自动验证证明。',
+    helpCrypto: '<strong>SRA 验证 P2P：</strong>在线房间由房主端以 257-bit <strong>Mental Poker SRA</strong> 加密洗牌，并于局后自动验证承诺证明。',
     helpLeisure: '<strong>纯休闲免费娱乐：</strong>本游戏<strong>仅使用虚拟筹码</strong>，归零可一键免费补充。零真钱、零充值、零赌博导流。'
   }
 };
@@ -4974,7 +5042,7 @@ if (typeof module !== 'undefined' && module.exports) {
       street: 'river',
       heroStack: 1600,
       villainStack: 1600,
-      expectedActions: ['bet', 'raise', 'check']
+      expectedActions: ['bet', 'raise']
     },
     {
       id: 'p10-plo5-wrap-draw',
@@ -5975,8 +6043,10 @@ if (typeof module !== 'undefined' && module.exports) {
     sideTab: 'record',
     draftBet: 0,
     activePuzzle: null,
+    puzzleTipVisible: false,
     cryptoVerified: null,
     p2pRoom: '',
+    p2pConnecting: false,
     p2pTransport: 'webrtc',
     p2pPeerCount: 1,
     p2pSpectators: 0,
@@ -6014,6 +6084,24 @@ if (typeof module !== 'undefined' && module.exports) {
   let localReqSeq = 0;
   let p2pSyncedSeq = -1;
   let p2pSyncedHand = 0;
+  let evalCache = { key: '', value: null };
+  let newHandArmTimer = null;
+  let resetScoreArmTimer = null;
+
+  function formatActionLabel(act) {
+    if (!act) return '';
+    const key = 'act_' + act;
+    const tr = t(key);
+    return tr !== key ? tr : act;
+  }
+
+  function clearConfirmArms() {
+    if (newHandArmTimer) { clearTimeout(newHandArmTimer); newHandArmTimer = null; }
+    if (resetScoreArmTimer) { clearTimeout(resetScoreArmTimer); resetScoreArmTimer = null; }
+    for (const id of ['newHandBtn', 'mNewBtn', 'resetScoreBtn']) {
+      document.getElementById(id)?.classList.remove('confirm-armed');
+    }
+  }
 
   function persist() {
     writeStore({
@@ -6197,11 +6285,14 @@ if (typeof module !== 'undefined' && module.exports) {
       presetBoard
     });
     // Record crypto state strictly AFTER startHand so it is never overwritten
-    uiState.cryptoVerified = dealCryptoReady ? null : null;
+    uiState.cryptoVerified = null;
     if (state) state.controllerEpoch = uiState.controllerEpoch;
     undoStack = [];
     redoStack = [];
+    evalCache = { key: '', value: null };
+    clearConfirmArms();
     uiState.activePuzzle = null;
+    uiState.puzzleTipVisible = false;
     uiState.showResult = false;
     uiState.draftBet = 0;
     uiState.curtainSeat = -1;
@@ -6286,8 +6377,13 @@ if (typeof module !== 'undefined' && module.exports) {
 
     if (uiState.activePuzzle && seat === 0) {
       const pz = uiState.activePuzzle;
-      if (pz.expectedActions.includes(action)) showToast(t('pzCorrect'));
-      else showToast(t('pzTryAgain'));
+      if (pz.expectedActions.includes(action)) {
+        uiState.puzzleTipVisible = true;
+        showToast(t('pzCorrect'));
+      } else {
+        uiState.puzzleTipVisible = true;
+        showToast(t(pz.tipKey));
+      }
     }
 
     if (state.ended) {
@@ -6478,6 +6574,7 @@ if (typeof module !== 'undefined' && module.exports) {
     p2pSyncedHand = 0;
     const roomCode = window.OmahaP2P.normalizeRoomCode(o.roomCode) || window.OmahaP2P.genRoomCode();
     uiState.p2pRoom = roomCode;
+    uiState.p2pConnecting = !uiState.p2pIsHost;
     seatPeers = new Map();
 
     p2p = new window.OmahaP2P.PeerTransport({
@@ -6487,15 +6584,30 @@ if (typeof module !== 'undefined' && module.exports) {
       role: uiState.isSpectator ? 'spectator' : 'player',
       onStatus: (st, detail) => {
         if (st === 'ready' && uiState.p2pIsHost) {
+          uiState.p2pConnecting = false;
           uiState.mySeat = 0;
           uiState.seatConfigs = defaultSeatConfigs(uiState.rules.playerCount, 'p2p');
           startNewHand({ keepSession: false });
           updateP2PRoomUI();
+        } else if (st === 'connected') {
+          uiState.p2pConnecting = false;
+          renderAll();
         } else if (st === 'rejected') {
+          uiState.p2pConnecting = false;
           showToast(t('spectatorFull'));
           stopP2P();
+        } else if (st === 'signal_error') {
+          uiState.p2pConnecting = false;
+          showToast(t('p2pSignalError'));
+          renderAll();
+        } else if (st === 'signal_closed') {
+          uiState.p2pConnecting = false;
+          showToast(t('p2pSignalClosed'));
+          renderAll();
         } else if (st === 'error') {
+          uiState.p2pConnecting = false;
           showToast('P2P: ' + detail);
+          renderAll();
         }
         updateP2PRoomUI();
       },
@@ -6616,6 +6728,7 @@ if (typeof module !== 'undefined' && module.exports) {
             }
             p2pSyncedHand = incomingHand;
             if (incomingSeq !== null) p2pSyncedSeq = incomingSeq;
+            uiState.p2pConnecting = false;
             if (Number.isInteger(msg.yourSeat) && msg.yourSeat >= 0) uiState.mySeat = msg.yourSeat;
             const incomingBoard = Array.isArray(msg.state.board) ? msg.state.board.slice() : [];
             const incomingPlayers = Array.isArray(msg.state.players)
@@ -6636,6 +6749,11 @@ if (typeof module !== 'undefined' && module.exports) {
           } else if (msg.type === 'omh_crypto_verified') {
             uiState.cryptoVerified = Boolean(msg.ok);
             renderAll();
+          } else if (msg.type === 'omh_host_closed') {
+            showToast(t('p2pHostClosed'));
+            stopP2P();
+            uiState.playMode = 'solo';
+            startNewHand({ keepSession: false });
           }
         }
       }
@@ -6648,6 +6766,7 @@ if (typeof module !== 'undefined' && module.exports) {
     cleanup({ closeP2P: true });
     seatPeers.clear();
     uiState.p2pRoom = '';
+    uiState.p2pConnecting = false;
     uiState.p2pIsHost = false;
     uiState.isSpectator = false;
     uiState.mySeat = 0;
@@ -6816,7 +6935,8 @@ if (typeof module !== 'undefined' && module.exports) {
         if (p.lastAction) {
           const act = document.createElement('div');
           act.className = 'seat-act' + (p.lastAction === 'allin' ? ' allin' : '');
-          act.textContent = p.mucked ? t('mucked') : (p.lastAction + (p.lastActionAmt > 0 && !['fold', 'check'].includes(p.lastAction) ? ' ' + formatChips(p.lastActionAmt) : ''));
+          const actLabel = formatActionLabel(p.lastAction);
+          act.textContent = p.mucked ? t('mucked') : (actLabel + (p.lastActionAmt > 0 && !['fold', 'check'].includes(p.lastAction) ? ' ' + formatChips(p.lastActionAmt) : ''));
           chip.appendChild(act);
         }
         node.appendChild(chip);
@@ -6871,7 +6991,9 @@ if (typeof module !== 'undefined' && module.exports) {
 
     const turnBanner = document.getElementById('turnBanner');
     if (turnBanner) {
-      if (vs.ended && vs.winners && vs.winners.length) {
+      if (uiState.playMode === 'p2p' && uiState.p2pConnecting && uiState.p2pRoom) {
+        turnBanner.textContent = t('roomConnecting', { code: uiState.p2pRoom });
+      } else if (vs.ended && vs.winners && vs.winners.length) {
         const w0 = vs.winners[0];
         turnBanner.textContent = vs.winners.length > 1
           ? t('splitPotText', { n: vs.winners.length })
@@ -6890,6 +7012,11 @@ if (typeof module !== 'undefined' && module.exports) {
         pzBanner.hidden = false;
         document.getElementById('puzzleTitle').textContent = t(uiState.activePuzzle.titleKey);
         document.getElementById('puzzleDesc').textContent = t(uiState.activePuzzle.descKey);
+        const tipEl = document.getElementById('puzzleTip');
+        if (tipEl) {
+          tipEl.hidden = !uiState.puzzleTipVisible;
+          tipEl.textContent = t(uiState.activePuzzle.tipKey);
+        }
       } else {
         pzBanner.hidden = true;
       }
@@ -7059,10 +7186,13 @@ if (typeof module !== 'undefined' && module.exports) {
     if (winnersEl) {
       winnersEl.replaceChildren();
       for (const w of (vs.winners || [])) {
+        const wp = vs.players[w.seat];
         const row = document.createElement('div');
         row.className = 'win-row';
+        const main = document.createElement('div');
+        main.className = 'win-row-main';
         const left = document.createElement('div');
-        let label = vs.players[w.seat].name;
+        let label = wp ? wp.name : ('S' + w.seat);
         const badges = document.createElement('div');
         badges.className = 'win-badges';
         if (w.scoop) {
@@ -7076,10 +7206,17 @@ if (typeof module !== 'undefined' && module.exports) {
         if (w.lowLabel) descParts.push(t('loHalf') + ': ' + w.lowLabel);
         left.textContent = label + (descParts.length ? ' · ' + descParts.join(' / ') : '');
         if (w.scoop) left.append(' ', badges);
+        main.appendChild(left);
+        if (wp && wp.revealed && Array.isArray(wp.hole) && wp.hole.length >= 2) {
+          const cardsWrap = document.createElement('div');
+          cardsWrap.className = 'win-cards';
+          cardsWrap.innerHTML = wp.hole.map(c => Cards.renderCardSVG(c, { fourColor: uiState.fourColor })).join('');
+          main.appendChild(cardsWrap);
+        }
         const right = document.createElement('strong');
         right.setAttribute('dir', 'ltr');
         right.textContent = '+' + formatChips(w.won);
-        row.append(left, right);
+        row.append(main, right);
         winnersEl.appendChild(row);
       }
     }
@@ -7181,7 +7318,7 @@ if (typeof module !== 'undefined' && module.exports) {
       }
       const li = document.createElement('li');
       const pName = vs.players[h.seat]?.name || ('S' + h.seat);
-      li.textContent = `${pName}: ${h.action}${h.amount > 0 ? ' ' + formatChips(h.amount) : ''}`;
+      li.textContent = `${pName}: ${formatActionLabel(h.action)}${h.amount > 0 ? ' ' + formatChips(h.amount) : ''}`;
       ol.appendChild(li);
     }
     ol.scrollTop = ol.scrollHeight;
@@ -7208,9 +7345,16 @@ if (typeof module !== 'undefined' && module.exports) {
     }
     if (tag) { tag.textContent = t('evalOn'); tag.className = 'status-pill on'; }
 
-    const ev = (!vs.ended && viewer >= 0 && uiState.curtainSeat < 0)
-      ? AI.evaluateVisible(vs, viewer, uiState.aiLevel)
-      : null;
+    let ev = null;
+    if (!vs.ended && viewer >= 0 && uiState.curtainSeat < 0) {
+      const cacheKey = `${vs.handNumber}:${vs.seq || 0}:${vs.street}:${vs.turn}:${viewer}:${uiState.aiLevel}:${vs.board.length}`;
+      if (evalCache.key === cacheKey && evalCache.value) {
+        ev = evalCache.value;
+      } else {
+        ev = AI.evaluateVisible(vs, viewer, uiState.aiLevel);
+        evalCache = { key: cacheKey, value: ev };
+      }
+    }
     if (!ev) {
       body.innerHTML = `<p class="eval-empty">—</p>`;
       if (mobileBar) mobileBar.hidden = true;
@@ -7282,15 +7426,16 @@ if (typeof module !== 'undefined' && module.exports) {
     }
   }
 
-  // ---- Mode Dialog Seat Config ----
+  // ---- Mode Dialog Seat Config (uses pendingSeatConfigs so Cancel never pollutes live state) ----
+  let pendingSeatConfigs = [];
   function renderSeatConfigBox(mode, n) {
     const box = document.getElementById('seatConfigBox');
     if (!box) return;
     box.replaceChildren();
-    if (uiState.seatConfigs.length !== n) {
-      uiState.seatConfigs = defaultSeatConfigs(n, mode);
+    if (pendingSeatConfigs.length !== n) {
+      pendingSeatConfigs = defaultSeatConfigs(n, mode);
     }
-    uiState.seatConfigs.forEach((cfg, i) => {
+    pendingSeatConfigs.forEach((cfg, i) => {
       const row = document.createElement('div');
       row.className = 'seat-cfg-row';
       const lbl = document.createElement('span');
@@ -7357,6 +7502,7 @@ if (typeof module !== 'undefined' && module.exports) {
     state = res.state;
     uiState.rules = Core.normalizeRules(state.rules);
     uiState.activePuzzle = res.puzzle;
+    uiState.puzzleTipVisible = false;
     uiState.playMode = 'solo';
     uiState.isSpectator = false;
     uiState.mySeat = 0;
@@ -7364,6 +7510,8 @@ if (typeof module !== 'undefined' && module.exports) {
     uiState.showResult = false;
     undoStack = [];
     redoStack = [];
+    evalCache = { key: '', value: null };
+    clearConfirmArms();
     uiState.draftBet = 0;
     syncDraftBetToLegal();
     renderAll();
@@ -7402,14 +7550,15 @@ if (typeof module !== 'undefined' && module.exports) {
   }
 
   function openModeDialog() {
+    const hasP2P = Boolean(window.OmahaP2P);
     for (const b of document.querySelectorAll('#modeSegRow .seg-btn')) {
+      if (b.dataset.mode === 'p2p') b.hidden = !hasP2P;
       b.classList.toggle('active', b.dataset.mode === uiState.playMode);
     }
-    document.getElementById('p2pLobbyBox').hidden = uiState.playMode !== 'p2p';
+    document.getElementById('p2pLobbyBox').hidden = uiState.playMode !== 'p2p' || !hasP2P;
     document.getElementById('assistPolicySelect').value = uiState.assistPolicy;
     document.getElementById('p2pTransportSelect').value = uiState.p2pTransport;
-    document.getElementById('feltSelect').value = uiState.felt;
-    document.getElementById('fourColorToggle').checked = uiState.fourColor;
+    pendingSeatConfigs = uiState.seatConfigs.map(s => Object.assign({}, s));
     syncModeDialogFromRules(uiState.rules);
     renderSeatConfigBox(uiState.playMode, uiState.rules.playerCount);
     updateP2PRoomUI();
@@ -7489,6 +7638,14 @@ if (typeof module !== 'undefined' && module.exports) {
     };
     slider.oninput = () => updateDraft(slider.value);
     numInput.onchange = () => updateDraft(numInput.value);
+    numInput.addEventListener('keydown', ev => {
+      if (ev.key === 'Enter') {
+        ev.preventDefault();
+        updateDraft(numInput.value);
+        const btn = document.getElementById('raiseBetBtn');
+        if (btn && !btn.disabled) btn.click();
+      }
+    });
 
     const bindQuick = (id, mode) => {
       const b = document.getElementById(id);
@@ -7521,20 +7678,43 @@ if (typeof module !== 'undefined' && module.exports) {
       performAction(activeViewerSeat(), leg.canBet ? 'bet' : 'raise', uiState.draftBet || leg.minTo);
     };
 
+    const requestNewHand = () => {
+      if (state && !state.ended && state.history.length > 2) {
+        if (newHandArmTimer) {
+          clearConfirmArms();
+          startNewHand({ keepSession: true });
+          return;
+        }
+        document.getElementById('newHandBtn')?.classList.add('confirm-armed');
+        document.getElementById('mNewBtn')?.classList.add('confirm-armed');
+        showToast(t('confirmNewHand'));
+        newHandArmTimer = setTimeout(clearConfirmArms, 3500);
+        return;
+      }
+      startNewHand({ keepSession: true });
+    };
+
     // Toolbar & Mobile Mirrors
     document.getElementById('undoBtn').onclick = handleUndo;
     document.getElementById('mUndoBtn').onclick = handleUndo;
     document.getElementById('redoBtn').onclick = handleForward;
     document.getElementById('evalToggleBtn').onclick = toggleEval;
     document.getElementById('mEvalBtn').onclick = toggleEval;
-    document.getElementById('newHandBtn').onclick = () => startNewHand({ keepSession: true });
-    document.getElementById('mNewBtn').onclick = () => startNewHand({ keepSession: true });
+    document.getElementById('newHandBtn').onclick = requestNewHand;
+    document.getElementById('mNewBtn').onclick = requestNewHand;
     document.getElementById('resultNextBtn').onclick = () => startNewHand({ keepSession: true });
     document.getElementById('resultReplayBtn').onclick = () => { uiState.showResult = false; renderAll(); };
     document.getElementById('modeBtn').onclick = openModeDialog;
     document.getElementById('mModeBtn').onclick = openModeDialog;
 
     document.getElementById('resetScoreBtn').onclick = () => {
+      if (!resetScoreArmTimer) {
+        document.getElementById('resetScoreBtn')?.classList.add('confirm-armed');
+        showToast(t('confirmResetScores'));
+        resetScoreArmTimer = setTimeout(clearConfirmArms, 3500);
+        return;
+      }
+      clearConfirmArms();
       const isMulti = uiState.playMode !== 'solo' || humanCount() >= 2;
       if (isMulti) uiState.scoresMulti = { net: 0, hands: 0, wins: 0 };
       else uiState.scoresSolo = { net: 0, hands: 0, wins: 0 };
@@ -7564,7 +7744,7 @@ if (typeof module !== 'undefined' && module.exports) {
     }
     document.getElementById('rPlayerCount').onchange = () => {
       const n = Number(document.getElementById('rPlayerCount').value) || 6;
-      uiState.seatConfigs = defaultSeatConfigs(n, pendingMode);
+      pendingSeatConfigs = defaultSeatConfigs(n, pendingMode);
       renderSeatConfigBox(pendingMode, n);
     };
     for (const b of document.querySelectorAll('#presetSegRow .seg-btn')) {
@@ -7593,12 +7773,17 @@ if (typeof module !== 'undefined' && module.exports) {
     };
 
     document.getElementById('applyModeBtn').onclick = () => {
+      if (pendingMode === 'p2p' && !window.OmahaP2P) {
+        showToast(t('roomOfflineMsg'));
+        return;
+      }
       const nextRules = collectRulesFromDialog();
       uiState.rules = nextRules;
       uiState.assistPolicy = document.getElementById('assistPolicySelect').value;
-      uiState.felt = document.getElementById('feltSelect').value;
-      uiState.fourColor = document.getElementById('fourColorToggle').checked;
       uiState.p2pTransport = document.getElementById('p2pTransportSelect').value;
+      uiState.seatConfigs = pendingSeatConfigs.length === nextRules.playerCount
+        ? pendingSeatConfigs.map(s => Object.assign({}, s))
+        : defaultSeatConfigs(nextRules.playerCount, pendingMode);
       if (pendingMode !== 'p2p') {
         stopP2P({ resetSeats: pendingMode === 'solo' });
         uiState.playMode = pendingMode;
@@ -7641,13 +7826,16 @@ if (typeof module !== 'undefined' && module.exports) {
         p2p.sendTo(p2p.hostPeerId, { type: 'mp_key_handover', seat: uiState.mySeat, keys: {} });
         p2p.leaveVoluntarily();
       } else if (p2p) {
+        p2p.broadcast({ type: 'omh_host_closed' });
         p2p.leaveVoluntarily();
+        showToast(t('p2pHostClosed'));
       }
       stopP2P();
       uiState.playMode = 'solo';
       startNewHand({ keepSession: false });
     };
     document.getElementById('disconnectBtn').onclick = () => {
+      if (p2p && uiState.p2pIsHost) p2p.broadcast({ type: 'omh_host_closed' });
       stopP2P();
       uiState.playMode = 'solo';
       startNewHand({ keepSession: false });
@@ -7706,7 +7894,7 @@ if (typeof module !== 'undefined' && module.exports) {
     };
 
     // Classic 10 Puzzles Dialog
-    document.getElementById('puzzleBtn').onclick = () => {
+    const openPuzzleDialog = () => {
       const list = document.getElementById('puzzleList');
       list.replaceChildren();
       for (const pz of Core.PUZZLES) {
@@ -7737,8 +7925,17 @@ if (typeof module !== 'undefined' && module.exports) {
       }
       document.getElementById('puzzleDialog').showModal();
     };
+    document.getElementById('puzzleBtn').onclick = openPuzzleDialog;
+    const topPzBtn = document.getElementById('topPuzzleBtn');
+    if (topPzBtn) topPzBtn.onclick = openPuzzleDialog;
+    const mPzBtn = document.getElementById('mPuzzleBtn');
+    if (mPzBtn) mPzBtn.onclick = openPuzzleDialog;
     document.getElementById('puzzleHintBtn').onclick = () => {
-      if (uiState.activePuzzle) showToast(t(uiState.activePuzzle.tipKey));
+      if (uiState.activePuzzle) {
+        uiState.puzzleTipVisible = !uiState.puzzleTipVisible;
+        renderAll();
+        if (uiState.puzzleTipVisible) showToast(t(uiState.activePuzzle.tipKey));
+      }
     };
 
     // Share Dialog buttons
@@ -7767,11 +7964,29 @@ if (typeof module !== 'undefined' && module.exports) {
       location.replace(location.href);
     };
 
-    // Keyboard shortcuts
+    // Keyboard shortcuts (Desktop flow: F Fold, C Check/Call, R Bet/Raise, Space Next Hand, ? Help)
     document.addEventListener('keydown', ev => {
       if (ev.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(ev.target.tagName)) return;
-      if (ev.key === '?' && !ev.ctrlKey && !ev.metaKey) {
+      if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      if (document.querySelector('dialog[open]')) return;
+      if (ev.key === '?') {
         document.getElementById('helpDialog').showModal();
+        return;
+      }
+      if (uiState.curtainSeat >= 0) return;
+      const k = ev.key.toLowerCase();
+      if (k === 'f') {
+        const b = document.getElementById('foldBtn');
+        if (b && !b.disabled) { ev.preventDefault(); b.click(); }
+      } else if (k === 'c') {
+        const b = document.getElementById('callCheckBtn');
+        if (b && !b.disabled) { ev.preventDefault(); b.click(); }
+      } else if (k === 'r') {
+        const b = document.getElementById('raiseBetBtn');
+        if (b && !b.disabled) { ev.preventDefault(); b.click(); }
+      } else if (ev.key === ' ' && state && state.ended) {
+        ev.preventDefault();
+        startNewHand({ keepSession: true });
       }
     });
   }
@@ -7787,7 +8002,9 @@ if (typeof module !== 'undefined' && module.exports) {
     if (pzParam && loadPuzzle(pzParam)) return;
     const roomParam = params.get('room');
     if (roomParam && window.OmahaP2P) {
+      startNewHand({ keepSession: false });
       startP2P({ isHost: false, roomCode: roomParam, transport: 'webrtc', role: 'player' });
+      renderAll();
       return;
     }
     startNewHand({ keepSession: false });

@@ -1675,7 +1675,7 @@
       street: 'river',
       heroStack: 1600,
       villainStack: 1600,
-      expectedActions: ['bet', 'raise', 'check']
+      expectedActions: ['bet', 'raise']
     },
     {
       id: 'p10-plo5-wrap-draw',

@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f4f1e8">
-  <meta name="description" content="Omaha Poker — free casual 2–6 player Pot-Limit Omaha (PLO), PLO Hi-Lo 8-or-Better, No-Limit, Limit &amp; 5-Card PLO with strict 2+3 evaluator &amp; card highlight, blocker matrix, Lv.1–6 AI, live eval, 10 classic puzzles, zero-trust Mental Poker P2P, and offline HTML.">
+  <meta name="description" content="Omaha Poker — free casual 2–6 player Pot-Limit Omaha (PLO), PLO Hi-Lo 8-or-Better, No-Limit, Limit &amp; 5-Card PLO with strict 2+3 evaluator &amp; card highlight, blocker matrix, Lv.1–6 AI, live eval, 10 classic puzzles, SRA-verified P2P, and offline HTML.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Omaha Poker">
-  <meta property="og:description" content="Casual virtual-chip Omaha Poker (2–6 seats): exact 2+3 PLO &amp; Hi-Lo 8-or-Better split pots, 5-Card PLO, 4×13 blocker tracker, Lv.1–6 AI, 10 puzzles, and zero-trust Mental Poker P2P.">
+  <meta property="og:description" content="Casual virtual-chip Omaha Poker (2–6 seats): exact 2+3 PLO &amp; Hi-Lo 8-or-Better split pots, 5-Card PLO, 4×13 blocker tracker, Lv.1–6 AI, 10 puzzles, and SRA-verified P2P.">
   <title>Omaha Poker</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
@@ -36,11 +36,10 @@
       <div class="brand-row">
         <h1 id="appTitle" class="app-title" data-text="appTitle">Omaha Poker</h1>
         <span id="modeBadge" class="mode-badge" data-text="modeSolo">Solo vs AI</span>
-        <span id="version" class="version-tag" dir="ltr">v001 by TaiOne</span>
+        <span id="version" class="version-tag" dir="ltr">v002 by TaiOne</span>
       </div>
       <div class="top-controls">
         <select id="levelSelect" class="ctrl-select level-select" aria-label="AI Difficulty"></select>
-        <select id="language" class="ctrl-select lang-select" aria-label="Language"></select>
         <button id="shareBtn" type="button" class="icon-btn" aria-label="Share" aria-haspopup="dialog" title="Share">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M15 5l5 5-5 5"/>
@@ -70,6 +69,15 @@
             </div>
           </div>
 
+          <!-- Mobile quick toolbar strip (top of felt, away from bet controls & bottom tabs to prevent mis-taps) -->
+          <div class="mobile-quick-bar">
+            <button id="mUndoBtn" type="button" class="mq-btn" data-text="undo">↶ Undo</button>
+            <button id="mEvalBtn" type="button" class="mq-btn" data-text="evalBtn">◎ Eval</button>
+            <button id="mPuzzleBtn" type="button" class="mq-btn" aria-haspopup="dialog" data-text="puzzles">Puzzles</button>
+            <button id="mNewBtn" type="button" class="mq-btn" data-text="newHand">↺ New</button>
+            <button id="mModeBtn" type="button" class="mq-btn" aria-haspopup="dialog" data-text="modeMenu">☰ Mode</button>
+          </div>
+
           <!-- Dynamic Poker Oval Table -->
           <div id="ovalArena" class="oval-arena">
             <div id="seatsLayer" class="seats-layer" aria-label="Players"></div>
@@ -91,6 +99,7 @@
             <div class="puzzle-text">
               <strong id="puzzleTitle"></strong>
               <span id="puzzleDesc"></span>
+              <div id="puzzleTip" class="puzzle-tip" hidden></div>
             </div>
             <button id="puzzleHintBtn" type="button" class="mini-btn" data-text="hint">Hint</button>
           </div>
@@ -122,7 +131,7 @@
                 </div>
                 <div class="slider-row">
                   <input id="betSlider" class="bet-slider" type="range" min="20" max="2000" step="10" value="40" aria-label="Bet amount">
-                  <input id="betInput" class="bet-num-input" type="number" min="20" max="2000" step="10" value="40" aria-label="Bet chips" dir="ltr">
+                  <input id="betInput" class="bet-num-input" type="number" min="20" max="2000" step="1" value="40" aria-label="Bet chips" dir="ltr">
                 </div>
                 <div class="primary-action-row">
                   <button id="foldBtn" type="button" class="act-btn fold-btn" data-text="fold">Fold</button>
@@ -130,14 +139,6 @@
                   <button id="raiseBetBtn" type="button" class="act-btn primary raise-btn" data-text="bet">Bet</button>
                 </div>
               </div>
-            </div>
-
-            <!-- Mobile quick toolbar strip (prevents switching tabs for high-frequency actions!) -->
-            <div class="mobile-quick-bar">
-              <button id="mUndoBtn" type="button" class="mq-btn" data-text="undo">↶ Undo</button>
-              <button id="mEvalBtn" type="button" class="mq-btn" data-text="evalBtn">◎ Eval</button>
-              <button id="mNewBtn" type="button" class="mq-btn" data-text="newHand">↺ New</button>
-              <button id="mModeBtn" type="button" class="mq-btn" aria-haspopup="dialog" data-text="modeMenu">☰ Mode</button>
             </div>
           </div>
 
@@ -168,6 +169,7 @@
             <button id="redoBtn" type="button" class="tool-btn" data-text="forward">↷ Forward</button>
           </div>
           <button id="evalToggleBtn" type="button" class="tool-btn eval-btn" aria-pressed="false" data-text="evalBtn">◎ Eval</button>
+          <button id="topPuzzleBtn" type="button" class="tool-btn" aria-haspopup="dialog" data-text="puzzles">Puzzles</button>
           <button id="newHandBtn" type="button" class="tool-btn" data-text="newHand">↺ New</button>
           <button id="modeBtn" type="button" class="tool-btn" aria-haspopup="dialog" data-text="modeMenu">☰ Mode</button>
         </div>
@@ -321,55 +323,43 @@
           <button type="button" class="seg-btn" data-preset="flo" data-text="presetFLO">Limit</button>
           <button type="button" class="seg-btn" data-preset="plo5" data-text="presetPLO5">5-Card PLO</button>
         </div>
-        <div class="rules-grid">
-          <label class="field-check"><span data-text="ruleLimitType">Betting Limit</span>
-            <select id="rLimitType" class="ctrl-select">
-              <option value="pot" data-text="limitPot">Pot-Limit</option>
-              <option value="no" data-text="limitNo">No-Limit</option>
-              <option value="fixed" data-text="limitFixed">Fixed-Limit</option>
-            </select>
-          </label>
-          <label class="field-check"><span data-text="ruleHoleCount">Hole Cards</span>
-            <select id="rHoleCount" class="ctrl-select">
-              <option value="4" data-text="holes4">4 Cards (Classic)</option>
-              <option value="5" data-text="holes5">5 Cards (Big O / PLO5)</option>
-            </select>
-          </label>
-          <label class="field-check"><span data-text="ruleBuyIn">Starting stack</span>
-            <select id="rBuyInBB" class="ctrl-select">
-              <option value="50">50 BB</option>
-              <option value="100" selected>100 BB</option>
-              <option value="200">200 BB</option>
-            </select>
-          </label>
-          <label class="field-check"><span data-text="ruleBlinds">Blinds (SB/BB)</span>
-            <select id="rBlinds" class="ctrl-select">
-              <option value="5/10">5 / 10</option>
-              <option value="10/20" selected>10 / 20</option>
-              <option value="25/50">25 / 50</option>
-              <option value="50/100">50 / 100</option>
-            </select>
-          </label>
-          <label class="switch-row"><input id="rHiLo" type="checkbox"><span data-text="ruleHiLo">Hi-Lo 8-or-Better Split</span></label>
-          <label class="switch-row"><input id="rAnteEnabled" type="checkbox"><span data-text="ruleAnte">Enable Ante</span></label>
-          <label class="switch-row"><input id="rTourney" type="checkbox"><span data-text="ruleTourney">Tournament escalating blinds</span></label>
-          <label class="switch-row"><input id="rMuckLosing" type="checkbox" checked><span data-text="ruleMuck">Auto-muck losing hands</span></label>
-        </div>
-      </div>
-
-      <div class="form-section">
-        <h3 data-text="appearance">Appearance</h3>
-        <div class="rules-grid">
-          <label class="field-check"><span data-text="feltTheme">Table felt</span>
-            <select id="feltSelect" class="ctrl-select">
-              <option value="pine" data-text="feltPine">Pine Green</option>
-              <option value="linen" data-text="feltLinen">Warm Linen</option>
-              <option value="navy" data-text="feltNavy">Deep Navy</option>
-              <option value="dark" data-text="feltDark">Low-Glare Dark</option>
-            </select>
-          </label>
-          <label class="switch-row"><input id="fourColorToggle" type="checkbox"><span data-text="fourColor">4-Color suits (colorblind-friendly)</span></label>
-        </div>
+        <details class="adv-rules-details">
+          <summary data-text="advancedRules">Advanced Rules (Limits, Blinds, Ante)</summary>
+          <div class="rules-grid">
+            <label class="field-check"><span data-text="ruleLimitType">Betting Limit</span>
+              <select id="rLimitType" class="ctrl-select">
+                <option value="pot" data-text="limitPot">Pot-Limit</option>
+                <option value="no" data-text="limitNo">No-Limit</option>
+                <option value="fixed" data-text="limitFixed">Fixed-Limit</option>
+              </select>
+            </label>
+            <label class="field-check"><span data-text="ruleHoleCount">Hole Cards</span>
+              <select id="rHoleCount" class="ctrl-select">
+                <option value="4" data-text="holes4">4 Cards (Classic)</option>
+                <option value="5" data-text="holes5">5 Cards (Big O / PLO5)</option>
+              </select>
+            </label>
+            <label class="field-check"><span data-text="ruleBuyIn">Starting stack</span>
+              <select id="rBuyInBB" class="ctrl-select">
+                <option value="50">50 BB</option>
+                <option value="100" selected>100 BB</option>
+                <option value="200">200 BB</option>
+              </select>
+            </label>
+            <label class="field-check"><span data-text="ruleBlinds">Blinds (SB/BB)</span>
+              <select id="rBlinds" class="ctrl-select">
+                <option value="5/10">5 / 10</option>
+                <option value="10/20" selected>10 / 20</option>
+                <option value="25/50">25 / 50</option>
+                <option value="50/100">50 / 100</option>
+              </select>
+            </label>
+            <label class="switch-row"><input id="rHiLo" type="checkbox"><span data-text="ruleHiLo">Hi-Lo 8-or-Better Split</span></label>
+            <label class="switch-row"><input id="rAnteEnabled" type="checkbox"><span data-text="ruleAnte">Enable Ante</span></label>
+            <label class="switch-row"><input id="rTourney" type="checkbox"><span data-text="ruleTourney">Tournament escalating blinds</span></label>
+            <label class="switch-row"><input id="rMuckLosing" type="checkbox" checked><span data-text="ruleMuck">Auto-muck losing hands</span></label>
+          </div>
+        </details>
       </div>
     </div>
     <div class="modal-actions">
@@ -435,6 +425,9 @@
       <section class="help-pref">
         <h3 data-text="appearance">Appearance</h3>
         <div class="rules-grid">
+          <label class="field-check"><span data-text="language">Language</span>
+            <select id="language" class="ctrl-select lang-select" aria-label="Language"></select>
+          </label>
           <label class="field-check"><span data-text="feltTheme">Table felt</span>
             <select id="helpFeltSelect" class="ctrl-select">
               <option value="pine" data-text="feltPine">Pine Green</option>

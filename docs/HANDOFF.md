@@ -96,5 +96,21 @@ node C:\projects\webApp\webapp-kit\tools\publish-app.mjs omaha --sync --queue
   - `test-differential.mjs` / `test-properties.mjs` / `test-crypto-p2p.mjs` / `test-mutation.mjs`（12/12 killed）：全數 PASS
 - `[KNOWN_BUGS_CANDIDATE]` [斷線逾時跳過結算與短籌碼底池上限反轉] P2P 斷線逾時計時器不可直接設 `state.ended=true`（會跳過結算／退池令底池籌碼蒸發），須綁定 `(handNumber, controllerEpoch)` 並交棒 AI 或走統一結算；且上限型下注（如 Pot-Limit）若 `maxTo < minTo` 而 `maxTo > currentBet`，須收斂 `minTo = maxTo` 避免死區間。
 
+## 2026-12-26 產品評審團 REVIEW.md 修繕（`v002`）
+- **修繕摘要**：
+  1. **攤牌不遮 2+3 亮框＋顯示贏家底牌**：將 `#handResult` 改為非遮斷式底部浮動結算卡（移除全桌半透明黑幕），於 `#resultWinners` 每列補出贏家亮出的 4/5 張迷你底牌，攤牌同時看清桌上 2+3 金／青亮框與對手手牌。
+  2. **防誤觸保護（R099）**：牌局進行中點擊 `#newHandBtn` / `#mNewBtn` 或點擊 `#resetScoreBtn` 採 3.5 秒二段確認態（`.confirm-armed`＋Toast 提示），避免手滑清空牌局或戰績。
+  3. **手機 44px 熱區（R100）＋Toast 避開操作區（R098）**：行動版 `.act-btn` 與 `.tab-btn` 調升至 `min-height: 44px`、`.q-btn` 升至 `36px`、`.icon-btn` 升至 `40px`；`.mobile-quick-bar` 上移至牌桌頂部遠離底部下注與分頁列；`.app-toast` 移至頂欄下方避開操作區。
+  4. **瘦身 `☰ Mode` 與題庫升格**：將 `#language` 與外觀設定統一收進 `?`（移除重複外觀選項）；進階規則收進 `<details>` 折疊；修復 Cancel 污染 `uiState.seatConfigs` 與離線版顯示 P2P 頁籤；桌機工具列與手機快捷列獨立露出 10 題經典題庫入口；修正 `p9-nut-flush-blocker`（移除消極 `check`）並於作答後原地展開白話教練解析。
+  5. **P2P 連線補完、誠實文案、全語系與鍵盤／效能**：修復 `?room=` 進房前空白並補接 `signal_error` / `signal_closed` / 房主關房通知；誠實對齊 P2P 文案為房主端 257-bit SRA 加密洗牌＋局後自動驗證；`seatsLayer` 與 `#actionLog` 動作詞全數本地化（`act_*`）；新增桌機快捷鍵（`F/C/R/Space`）與 `betInput` Enter 送出；`AI.evaluateVisible()` 加上狀態快取；重建 `offline.html`（`v002`）。
+- **驗證結果**：
+  - `node tools/offline.mjs`：已重建 `v002`
+  - `node --test tools/verify.mjs`：16/16 PASS
+  - `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs omaha`：0 error(s), 0 warn(s)
+  - `node tools/test-differential.mjs` / `test-properties.mjs` / `test-crypto-p2p.mjs` / `test-mutation.mjs`（12/12 killed）：全數 PASS
+  - `node tools/test-e2e-edge.mjs`：PASS（桌機 1280×800 0px、手機 390×844 0px、5-Card PLO 0px、0 console error）
+  - `node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs omaha`：5/5 gates PASS
+  - `node tools/state-test.mjs`：PASS 1000 games, 0 errors
+
 ## 已知限制與下一步
 - 下一步：由總控窗口於 GitHub 冷卻期結束後執行上方一鍵補發布指令，完成建倉、Pages 部署、Local 登記與 `webApps` 公開清單同步。

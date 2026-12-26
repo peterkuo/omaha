@@ -113,8 +113,10 @@
     sideTab: 'record',
     draftBet: 0,
     activePuzzle: null,
+    puzzleTipVisible: false,
     cryptoVerified: null,
     p2pRoom: '',
+    p2pConnecting: false,
     p2pTransport: 'webrtc',
     p2pPeerCount: 1,
     p2pSpectators: 0,
@@ -152,6 +154,24 @@
   let localReqSeq = 0;
   let p2pSyncedSeq = -1;
   let p2pSyncedHand = 0;
+  let evalCache = { key: '', value: null };
+  let newHandArmTimer = null;
+  let resetScoreArmTimer = null;
+
+  function formatActionLabel(act) {
+    if (!act) return '';
+    const key = 'act_' + act;
+    const tr = t(key);
+    return tr !== key ? tr : act;
+  }
+
+  function clearConfirmArms() {
+    if (newHandArmTimer) { clearTimeout(newHandArmTimer); newHandArmTimer = null; }
+    if (resetScoreArmTimer) { clearTimeout(resetScoreArmTimer); resetScoreArmTimer = null; }
+    for (const id of ['newHandBtn', 'mNewBtn', 'resetScoreBtn']) {
+      document.getElementById(id)?.classList.remove('confirm-armed');
+    }
+  }
 
   function persist() {
     writeStore({
@@ -335,11 +355,14 @@
       presetBoard
     });
     // Record crypto state strictly AFTER startHand so it is never overwritten
-    uiState.cryptoVerified = dealCryptoReady ? null : null;
+    uiState.cryptoVerified = null;
     if (state) state.controllerEpoch = uiState.controllerEpoch;
     undoStack = [];
     redoStack = [];
+    evalCache = { key: '', value: null };
+    clearConfirmArms();
     uiState.activePuzzle = null;
+    uiState.puzzleTipVisible = false;
     uiState.showResult = false;
     uiState.draftBet = 0;
     uiState.curtainSeat = -1;
@@ -424,8 +447,13 @@
 
     if (uiState.activePuzzle && seat === 0) {
       const pz = uiState.activePuzzle;
-      if (pz.expectedActions.includes(action)) showToast(t('pzCorrect'));
-      else showToast(t('pzTryAgain'));
+      if (pz.expectedActions.includes(action)) {
+        uiState.puzzleTipVisible = true;
+        showToast(t('pzCorrect'));
+      } else {
+        uiState.puzzleTipVisible = true;
+        showToast(t(pz.tipKey));
+      }
     }
 
     if (state.ended) {
@@ -616,6 +644,7 @@
     p2pSyncedHand = 0;
     const roomCode = window.OmahaP2P.normalizeRoomCode(o.roomCode) || window.OmahaP2P.genRoomCode();
     uiState.p2pRoom = roomCode;
+    uiState.p2pConnecting = !uiState.p2pIsHost;
     seatPeers = new Map();
 
     p2p = new window.OmahaP2P.PeerTransport({
@@ -625,15 +654,30 @@
       role: uiState.isSpectator ? 'spectator' : 'player',
       onStatus: (st, detail) => {
         if (st === 'ready' && uiState.p2pIsHost) {
+          uiState.p2pConnecting = false;
           uiState.mySeat = 0;
           uiState.seatConfigs = defaultSeatConfigs(uiState.rules.playerCount, 'p2p');
           startNewHand({ keepSession: false });
           updateP2PRoomUI();
+        } else if (st === 'connected') {
+          uiState.p2pConnecting = false;
+          renderAll();
         } else if (st === 'rejected') {
+          uiState.p2pConnecting = false;
           showToast(t('spectatorFull'));
           stopP2P();
+        } else if (st === 'signal_error') {
+          uiState.p2pConnecting = false;
+          showToast(t('p2pSignalError'));
+          renderAll();
+        } else if (st === 'signal_closed') {
+          uiState.p2pConnecting = false;
+          showToast(t('p2pSignalClosed'));
+          renderAll();
         } else if (st === 'error') {
+          uiState.p2pConnecting = false;
           showToast('P2P: ' + detail);
+          renderAll();
         }
         updateP2PRoomUI();
       },
@@ -754,6 +798,7 @@
             }
             p2pSyncedHand = incomingHand;
             if (incomingSeq !== null) p2pSyncedSeq = incomingSeq;
+            uiState.p2pConnecting = false;
             if (Number.isInteger(msg.yourSeat) && msg.yourSeat >= 0) uiState.mySeat = msg.yourSeat;
             const incomingBoard = Array.isArray(msg.state.board) ? msg.state.board.slice() : [];
             const incomingPlayers = Array.isArray(msg.state.players)
@@ -774,6 +819,11 @@
           } else if (msg.type === 'omh_crypto_verified') {
             uiState.cryptoVerified = Boolean(msg.ok);
             renderAll();
+          } else if (msg.type === 'omh_host_closed') {
+            showToast(t('p2pHostClosed'));
+            stopP2P();
+            uiState.playMode = 'solo';
+            startNewHand({ keepSession: false });
           }
         }
       }
@@ -786,6 +836,7 @@
     cleanup({ closeP2P: true });
     seatPeers.clear();
     uiState.p2pRoom = '';
+    uiState.p2pConnecting = false;
     uiState.p2pIsHost = false;
     uiState.isSpectator = false;
     uiState.mySeat = 0;
@@ -954,7 +1005,8 @@
         if (p.lastAction) {
           const act = document.createElement('div');
           act.className = 'seat-act' + (p.lastAction === 'allin' ? ' allin' : '');
-          act.textContent = p.mucked ? t('mucked') : (p.lastAction + (p.lastActionAmt > 0 && !['fold', 'check'].includes(p.lastAction) ? ' ' + formatChips(p.lastActionAmt) : ''));
+          const actLabel = formatActionLabel(p.lastAction);
+          act.textContent = p.mucked ? t('mucked') : (actLabel + (p.lastActionAmt > 0 && !['fold', 'check'].includes(p.lastAction) ? ' ' + formatChips(p.lastActionAmt) : ''));
           chip.appendChild(act);
         }
         node.appendChild(chip);
@@ -1009,7 +1061,9 @@
 
     const turnBanner = document.getElementById('turnBanner');
     if (turnBanner) {
-      if (vs.ended && vs.winners && vs.winners.length) {
+      if (uiState.playMode === 'p2p' && uiState.p2pConnecting && uiState.p2pRoom) {
+        turnBanner.textContent = t('roomConnecting', { code: uiState.p2pRoom });
+      } else if (vs.ended && vs.winners && vs.winners.length) {
         const w0 = vs.winners[0];
         turnBanner.textContent = vs.winners.length > 1
           ? t('splitPotText', { n: vs.winners.length })
@@ -1028,6 +1082,11 @@
         pzBanner.hidden = false;
         document.getElementById('puzzleTitle').textContent = t(uiState.activePuzzle.titleKey);
         document.getElementById('puzzleDesc').textContent = t(uiState.activePuzzle.descKey);
+        const tipEl = document.getElementById('puzzleTip');
+        if (tipEl) {
+          tipEl.hidden = !uiState.puzzleTipVisible;
+          tipEl.textContent = t(uiState.activePuzzle.tipKey);
+        }
       } else {
         pzBanner.hidden = true;
       }
@@ -1197,10 +1256,13 @@
     if (winnersEl) {
       winnersEl.replaceChildren();
       for (const w of (vs.winners || [])) {
+        const wp = vs.players[w.seat];
         const row = document.createElement('div');
         row.className = 'win-row';
+        const main = document.createElement('div');
+        main.className = 'win-row-main';
         const left = document.createElement('div');
-        let label = vs.players[w.seat].name;
+        let label = wp ? wp.name : ('S' + w.seat);
         const badges = document.createElement('div');
         badges.className = 'win-badges';
         if (w.scoop) {
@@ -1214,10 +1276,17 @@
         if (w.lowLabel) descParts.push(t('loHalf') + ': ' + w.lowLabel);
         left.textContent = label + (descParts.length ? ' · ' + descParts.join(' / ') : '');
         if (w.scoop) left.append(' ', badges);
+        main.appendChild(left);
+        if (wp && wp.revealed && Array.isArray(wp.hole) && wp.hole.length >= 2) {
+          const cardsWrap = document.createElement('div');
+          cardsWrap.className = 'win-cards';
+          cardsWrap.innerHTML = wp.hole.map(c => Cards.renderCardSVG(c, { fourColor: uiState.fourColor })).join('');
+          main.appendChild(cardsWrap);
+        }
         const right = document.createElement('strong');
         right.setAttribute('dir', 'ltr');
         right.textContent = '+' + formatChips(w.won);
-        row.append(left, right);
+        row.append(main, right);
         winnersEl.appendChild(row);
       }
     }
@@ -1319,7 +1388,7 @@
       }
       const li = document.createElement('li');
       const pName = vs.players[h.seat]?.name || ('S' + h.seat);
-      li.textContent = `${pName}: ${h.action}${h.amount > 0 ? ' ' + formatChips(h.amount) : ''}`;
+      li.textContent = `${pName}: ${formatActionLabel(h.action)}${h.amount > 0 ? ' ' + formatChips(h.amount) : ''}`;
       ol.appendChild(li);
     }
     ol.scrollTop = ol.scrollHeight;
@@ -1346,9 +1415,16 @@
     }
     if (tag) { tag.textContent = t('evalOn'); tag.className = 'status-pill on'; }
 
-    const ev = (!vs.ended && viewer >= 0 && uiState.curtainSeat < 0)
-      ? AI.evaluateVisible(vs, viewer, uiState.aiLevel)
-      : null;
+    let ev = null;
+    if (!vs.ended && viewer >= 0 && uiState.curtainSeat < 0) {
+      const cacheKey = `${vs.handNumber}:${vs.seq || 0}:${vs.street}:${vs.turn}:${viewer}:${uiState.aiLevel}:${vs.board.length}`;
+      if (evalCache.key === cacheKey && evalCache.value) {
+        ev = evalCache.value;
+      } else {
+        ev = AI.evaluateVisible(vs, viewer, uiState.aiLevel);
+        evalCache = { key: cacheKey, value: ev };
+      }
+    }
     if (!ev) {
       body.innerHTML = `<p class="eval-empty">—</p>`;
       if (mobileBar) mobileBar.hidden = true;
@@ -1420,15 +1496,16 @@
     }
   }
 
-  // ---- Mode Dialog Seat Config ----
+  // ---- Mode Dialog Seat Config (uses pendingSeatConfigs so Cancel never pollutes live state) ----
+  let pendingSeatConfigs = [];
   function renderSeatConfigBox(mode, n) {
     const box = document.getElementById('seatConfigBox');
     if (!box) return;
     box.replaceChildren();
-    if (uiState.seatConfigs.length !== n) {
-      uiState.seatConfigs = defaultSeatConfigs(n, mode);
+    if (pendingSeatConfigs.length !== n) {
+      pendingSeatConfigs = defaultSeatConfigs(n, mode);
     }
-    uiState.seatConfigs.forEach((cfg, i) => {
+    pendingSeatConfigs.forEach((cfg, i) => {
       const row = document.createElement('div');
       row.className = 'seat-cfg-row';
       const lbl = document.createElement('span');
@@ -1495,6 +1572,7 @@
     state = res.state;
     uiState.rules = Core.normalizeRules(state.rules);
     uiState.activePuzzle = res.puzzle;
+    uiState.puzzleTipVisible = false;
     uiState.playMode = 'solo';
     uiState.isSpectator = false;
     uiState.mySeat = 0;
@@ -1502,6 +1580,8 @@
     uiState.showResult = false;
     undoStack = [];
     redoStack = [];
+    evalCache = { key: '', value: null };
+    clearConfirmArms();
     uiState.draftBet = 0;
     syncDraftBetToLegal();
     renderAll();
@@ -1540,14 +1620,15 @@
   }
 
   function openModeDialog() {
+    const hasP2P = Boolean(window.OmahaP2P);
     for (const b of document.querySelectorAll('#modeSegRow .seg-btn')) {
+      if (b.dataset.mode === 'p2p') b.hidden = !hasP2P;
       b.classList.toggle('active', b.dataset.mode === uiState.playMode);
     }
-    document.getElementById('p2pLobbyBox').hidden = uiState.playMode !== 'p2p';
+    document.getElementById('p2pLobbyBox').hidden = uiState.playMode !== 'p2p' || !hasP2P;
     document.getElementById('assistPolicySelect').value = uiState.assistPolicy;
     document.getElementById('p2pTransportSelect').value = uiState.p2pTransport;
-    document.getElementById('feltSelect').value = uiState.felt;
-    document.getElementById('fourColorToggle').checked = uiState.fourColor;
+    pendingSeatConfigs = uiState.seatConfigs.map(s => Object.assign({}, s));
     syncModeDialogFromRules(uiState.rules);
     renderSeatConfigBox(uiState.playMode, uiState.rules.playerCount);
     updateP2PRoomUI();
@@ -1627,6 +1708,14 @@
     };
     slider.oninput = () => updateDraft(slider.value);
     numInput.onchange = () => updateDraft(numInput.value);
+    numInput.addEventListener('keydown', ev => {
+      if (ev.key === 'Enter') {
+        ev.preventDefault();
+        updateDraft(numInput.value);
+        const btn = document.getElementById('raiseBetBtn');
+        if (btn && !btn.disabled) btn.click();
+      }
+    });
 
     const bindQuick = (id, mode) => {
       const b = document.getElementById(id);
@@ -1659,20 +1748,43 @@
       performAction(activeViewerSeat(), leg.canBet ? 'bet' : 'raise', uiState.draftBet || leg.minTo);
     };
 
+    const requestNewHand = () => {
+      if (state && !state.ended && state.history.length > 2) {
+        if (newHandArmTimer) {
+          clearConfirmArms();
+          startNewHand({ keepSession: true });
+          return;
+        }
+        document.getElementById('newHandBtn')?.classList.add('confirm-armed');
+        document.getElementById('mNewBtn')?.classList.add('confirm-armed');
+        showToast(t('confirmNewHand'));
+        newHandArmTimer = setTimeout(clearConfirmArms, 3500);
+        return;
+      }
+      startNewHand({ keepSession: true });
+    };
+
     // Toolbar & Mobile Mirrors
     document.getElementById('undoBtn').onclick = handleUndo;
     document.getElementById('mUndoBtn').onclick = handleUndo;
     document.getElementById('redoBtn').onclick = handleForward;
     document.getElementById('evalToggleBtn').onclick = toggleEval;
     document.getElementById('mEvalBtn').onclick = toggleEval;
-    document.getElementById('newHandBtn').onclick = () => startNewHand({ keepSession: true });
-    document.getElementById('mNewBtn').onclick = () => startNewHand({ keepSession: true });
+    document.getElementById('newHandBtn').onclick = requestNewHand;
+    document.getElementById('mNewBtn').onclick = requestNewHand;
     document.getElementById('resultNextBtn').onclick = () => startNewHand({ keepSession: true });
     document.getElementById('resultReplayBtn').onclick = () => { uiState.showResult = false; renderAll(); };
     document.getElementById('modeBtn').onclick = openModeDialog;
     document.getElementById('mModeBtn').onclick = openModeDialog;
 
     document.getElementById('resetScoreBtn').onclick = () => {
+      if (!resetScoreArmTimer) {
+        document.getElementById('resetScoreBtn')?.classList.add('confirm-armed');
+        showToast(t('confirmResetScores'));
+        resetScoreArmTimer = setTimeout(clearConfirmArms, 3500);
+        return;
+      }
+      clearConfirmArms();
       const isMulti = uiState.playMode !== 'solo' || humanCount() >= 2;
       if (isMulti) uiState.scoresMulti = { net: 0, hands: 0, wins: 0 };
       else uiState.scoresSolo = { net: 0, hands: 0, wins: 0 };
@@ -1702,7 +1814,7 @@
     }
     document.getElementById('rPlayerCount').onchange = () => {
       const n = Number(document.getElementById('rPlayerCount').value) || 6;
-      uiState.seatConfigs = defaultSeatConfigs(n, pendingMode);
+      pendingSeatConfigs = defaultSeatConfigs(n, pendingMode);
       renderSeatConfigBox(pendingMode, n);
     };
     for (const b of document.querySelectorAll('#presetSegRow .seg-btn')) {
@@ -1731,12 +1843,17 @@
     };
 
     document.getElementById('applyModeBtn').onclick = () => {
+      if (pendingMode === 'p2p' && !window.OmahaP2P) {
+        showToast(t('roomOfflineMsg'));
+        return;
+      }
       const nextRules = collectRulesFromDialog();
       uiState.rules = nextRules;
       uiState.assistPolicy = document.getElementById('assistPolicySelect').value;
-      uiState.felt = document.getElementById('feltSelect').value;
-      uiState.fourColor = document.getElementById('fourColorToggle').checked;
       uiState.p2pTransport = document.getElementById('p2pTransportSelect').value;
+      uiState.seatConfigs = pendingSeatConfigs.length === nextRules.playerCount
+        ? pendingSeatConfigs.map(s => Object.assign({}, s))
+        : defaultSeatConfigs(nextRules.playerCount, pendingMode);
       if (pendingMode !== 'p2p') {
         stopP2P({ resetSeats: pendingMode === 'solo' });
         uiState.playMode = pendingMode;
@@ -1779,13 +1896,16 @@
         p2p.sendTo(p2p.hostPeerId, { type: 'mp_key_handover', seat: uiState.mySeat, keys: {} });
         p2p.leaveVoluntarily();
       } else if (p2p) {
+        p2p.broadcast({ type: 'omh_host_closed' });
         p2p.leaveVoluntarily();
+        showToast(t('p2pHostClosed'));
       }
       stopP2P();
       uiState.playMode = 'solo';
       startNewHand({ keepSession: false });
     };
     document.getElementById('disconnectBtn').onclick = () => {
+      if (p2p && uiState.p2pIsHost) p2p.broadcast({ type: 'omh_host_closed' });
       stopP2P();
       uiState.playMode = 'solo';
       startNewHand({ keepSession: false });
@@ -1844,7 +1964,7 @@
     };
 
     // Classic 10 Puzzles Dialog
-    document.getElementById('puzzleBtn').onclick = () => {
+    const openPuzzleDialog = () => {
       const list = document.getElementById('puzzleList');
       list.replaceChildren();
       for (const pz of Core.PUZZLES) {
@@ -1875,8 +1995,17 @@
       }
       document.getElementById('puzzleDialog').showModal();
     };
+    document.getElementById('puzzleBtn').onclick = openPuzzleDialog;
+    const topPzBtn = document.getElementById('topPuzzleBtn');
+    if (topPzBtn) topPzBtn.onclick = openPuzzleDialog;
+    const mPzBtn = document.getElementById('mPuzzleBtn');
+    if (mPzBtn) mPzBtn.onclick = openPuzzleDialog;
     document.getElementById('puzzleHintBtn').onclick = () => {
-      if (uiState.activePuzzle) showToast(t(uiState.activePuzzle.tipKey));
+      if (uiState.activePuzzle) {
+        uiState.puzzleTipVisible = !uiState.puzzleTipVisible;
+        renderAll();
+        if (uiState.puzzleTipVisible) showToast(t(uiState.activePuzzle.tipKey));
+      }
     };
 
     // Share Dialog buttons
@@ -1905,11 +2034,29 @@
       location.replace(location.href);
     };
 
-    // Keyboard shortcuts
+    // Keyboard shortcuts (Desktop flow: F Fold, C Check/Call, R Bet/Raise, Space Next Hand, ? Help)
     document.addEventListener('keydown', ev => {
       if (ev.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(ev.target.tagName)) return;
-      if (ev.key === '?' && !ev.ctrlKey && !ev.metaKey) {
+      if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      if (document.querySelector('dialog[open]')) return;
+      if (ev.key === '?') {
         document.getElementById('helpDialog').showModal();
+        return;
+      }
+      if (uiState.curtainSeat >= 0) return;
+      const k = ev.key.toLowerCase();
+      if (k === 'f') {
+        const b = document.getElementById('foldBtn');
+        if (b && !b.disabled) { ev.preventDefault(); b.click(); }
+      } else if (k === 'c') {
+        const b = document.getElementById('callCheckBtn');
+        if (b && !b.disabled) { ev.preventDefault(); b.click(); }
+      } else if (k === 'r') {
+        const b = document.getElementById('raiseBetBtn');
+        if (b && !b.disabled) { ev.preventDefault(); b.click(); }
+      } else if (ev.key === ' ' && state && state.ended) {
+        ev.preventDefault();
+        startNewHand({ keepSession: true });
       }
     });
   }
@@ -1925,7 +2072,9 @@
     if (pzParam && loadPuzzle(pzParam)) return;
     const roomParam = params.get('room');
     if (roomParam && window.OmahaP2P) {
+      startNewHand({ keepSession: false });
       startP2P({ isHost: false, roomCode: roomParam, transport: 'webrtc', role: 'player' });
+      renderAll();
       return;
     }
     startNewHand({ keepSession: false });
