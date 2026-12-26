@@ -42,7 +42,8 @@
       const mpSafe = root.MentalPoker.sanitizeForSpectator(msg);
       if (!mpSafe) return null;
     }
-    if ((msg.type === 'omh_state' || msg.type === 'state_sync') && msg.state && Array.isArray(msg.state.players)) {
+    if ((msg.type === 'omh_state' || msg.type === 'state_sync') && msg.state) {
+      if (!Array.isArray(msg.state.players)) return null;
       const cleanState = Object.assign({}, msg.state);
       const revealedSet = new Set(Array.isArray(msg.state.revealedSeats) ? msg.state.revealedSeats : []);
       cleanState.board = Array.isArray(msg.state.board) ? msg.state.board.slice() : [];
@@ -60,6 +61,12 @@
       if (cleanState.deck) delete cleanState.deck;
       if (cleanState.fullBoard) delete cleanState.fullBoard;
       if (cleanState.boardHidden) delete cleanState.boardHidden;
+      if (cleanState.seed !== undefined) delete cleanState.seed;
+      if (cleanState.undoStack) delete cleanState.undoStack;
+      if (cleanState.redoStack) delete cleanState.redoStack;
+      if (cleanState.lastReqIds) delete cleanState.lastReqIds;
+      if (cleanState.privateHole) delete cleanState.privateHole;
+      if (!cleanState.ended && cleanState.proof) delete cleanState.proof;
       return Object.assign({}, msg, { state: cleanState });
     }
     if (msg.type === 'omh_deal') {
@@ -368,7 +375,7 @@
 
     close() {
       this.closed = true;
-      if (this.heartbeatTimer) clearInterval(this.heartbeatTimer);
+      if (this.heartbeatTimer) { clearInterval(this.heartbeatTimer); this.heartbeatTimer = null; }
       for (const entry of this.conns.values()) {
         try { entry.close(); } catch { /* ignore */ }
       }

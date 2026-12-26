@@ -120,6 +120,7 @@
     p2pSpectators: 0,
     p2pIsHost: false,
     mySeat: 0,
+    controllerEpoch: 0,
     curtainSeat: -1,
     showResult: false
   };
@@ -148,6 +149,9 @@
   let seatPeers = new Map();
   let peerDisconnectTimers = new Map();
   let toastTimer = null;
+  let localReqSeq = 0;
+  let p2pSyncedSeq = -1;
+  let p2pSyncedHand = 0;
 
   function persist() {
     writeStore({
@@ -225,6 +229,22 @@
     if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
   }
 
+  function cleanup(opts) {
+    clearAiTimer();
+    for (const tm of peerDisconnectTimers.values()) clearTimeout(tm);
+    peerDisconnectTimers.clear();
+    if (opts && opts.closeP2P && p2p) { p2p.close(); p2p = null; }
+  }
+
+  function resetRemoteSeatsToAi() {
+    for (let i = 1; i < uiState.seatConfigs.length; i++) {
+      if (uiState.seatConfigs[i]) {
+        uiState.seatConfigs[i].isAI = true;
+        uiState.seatConfigs[i].name = 'AI ' + i;
+      }
+    }
+  }
+
   function humanCount() {
     return uiState.seatConfigs.filter(s => !s.isAI).length;
   }
@@ -251,7 +271,8 @@
 
   // ---- Start Hand / Next Hand / Rebuy ----
   function startNewHand(opts) {
-    clearAiTimer();
+    cleanup();
+    uiState.controllerEpoch += 1;
     const o = opts || {};
     const keepSession = Boolean(o.keepSession && state && state.players.length === uiState.rules.playerCount && state.rules.holeCount === uiState.rules.holeCount);
     const dealer = keepSession ? ((state.dealer + 1) % uiState.rules.playerCount) : 0;
@@ -315,6 +336,7 @@
     });
     // Record crypto state strictly AFTER startHand so it is never overwritten
     uiState.cryptoVerified = dealCryptoReady ? null : null;
+    if (state) state.controllerEpoch = uiState.controllerEpoch;
     undoStack = [];
     redoStack = [];
     uiState.activePuzzle = null;
@@ -373,19 +395,25 @@
     if (!state || state.ended) return;
     if (seat !== state.turn) return;
 
+    const reqId = o.reqId || ('act_' + uiState.controllerEpoch + '_' + state.handNumber + '_' + (++localReqSeq));
     if (uiState.playMode === 'p2p' && !uiState.p2pIsHost && !o.fromNet) {
-      if (p2p) p2p.sendTo(p2p.hostPeerId, { type: 'omh_action', seat, action, amount });
+      if (p2p) p2p.sendTo(p2p.hostPeerId, { type: 'omh_action', seat, action, amount, reqId, seq: state.seq || 0, controllerEpoch: state.controllerEpoch || 0 });
       return;
     }
 
     const prevSnap = Core.cloneState(state);
     let next;
     try {
-      next = Core.applyAction(state, seat, action, amount);
+      next = Core.applyAction(state, seat, action, amount, {
+        reqId,
+        seq: o.seq,
+        controllerEpoch: o.controllerEpoch
+      });
     } catch (err) {
       showToast(err.message || 'Invalid move');
       return;
     }
+    if (next === state) return;
 
     if (!o.skipUndo) {
       undoStack.push(prevSnap);
@@ -421,8 +449,10 @@
     if (uiState.playMode === 'p2p' && !uiState.p2pIsHost) return;
     const seat = state.turn;
     if (seat < 0 || !state.players[seat].isAI) return;
+    const schedEpoch = uiState.controllerEpoch;
+    const schedHand = state.handNumber;
     aiTimer = setTimeout(() => {
-      if (!state || state.ended || state.turn !== seat || !state.players[seat].isAI) return;
+      if (!state || state.ended || state.handNumber !== schedHand || uiState.controllerEpoch !== schedEpoch || state.turn !== seat || !state.players[seat].isAI) return;
       const vs = Core.visibleState(state, seat);
       const lvl = uiState.playMode === 'solo' ? uiState.aiLevel : (state.players[seat].aiLevel || uiState.aiLevel);
       const move = AI.chooseAction(vs, seat, lvl);
@@ -449,6 +479,8 @@
   function executeUndo() {
     clearAiTimer();
     if (!undoStack.length) return;
+    const prevSeq = state.seq || 0;
+    const prevEpoch = Math.max(state.controllerEpoch || 0, uiState.controllerEpoch);
     if (uiState.playMode === 'solo') {
       while (undoStack.length > 0) {
         const snap = undoStack.pop();
@@ -460,6 +492,9 @@
       redoStack.push(Core.cloneState(state));
       state = undoStack.pop();
     }
+    uiState.controllerEpoch = prevEpoch + 1;
+    state.controllerEpoch = uiState.controllerEpoch;
+    state.seq = prevSeq + 1;
     uiState.showResult = Boolean(state.ended);
     uiState.curtainSeat = -1;
     syncDraftBetToLegal();
@@ -470,8 +505,13 @@
   function handleForward() {
     if (!redoStack.length || uiState.isSpectator) return;
     clearAiTimer();
+    const prevSeq = state.seq || 0;
+    const prevEpoch = Math.max(state.controllerEpoch || 0, uiState.controllerEpoch);
     undoStack.push(Core.cloneState(state));
     state = redoStack.pop();
+    uiState.controllerEpoch = prevEpoch + 1;
+    state.controllerEpoch = uiState.controllerEpoch;
+    state.seq = prevSeq + 1;
     uiState.showResult = Boolean(state.ended);
     syncDraftBetToLegal();
     renderAll();
@@ -506,6 +546,8 @@
     const baseState = {
       rules: state.rules,
       handNumber: state.handNumber,
+      seq: state.seq || 0,
+      controllerEpoch: state.controllerEpoch || 0,
       dealer: state.dealer,
       sbSeat: state.sbSeat,
       bbSeat: state.bbSeat,
@@ -569,6 +611,9 @@
     uiState.p2pTransport = o.transport || uiState.p2pTransport || 'webrtc';
     uiState.p2pIsHost = Boolean(o.isHost);
     uiState.isSpectator = o.role === 'spectator';
+    uiState.mySeat = uiState.p2pIsHost ? 0 : -1;
+    p2pSyncedSeq = -1;
+    p2pSyncedHand = 0;
     const roomCode = window.OmahaP2P.normalizeRoomCode(o.roomCode) || window.OmahaP2P.genRoomCode();
     uiState.p2pRoom = roomCode;
     seatPeers = new Map();
@@ -609,9 +654,16 @@
         if (targetSeat !== -1) {
           seatPeers.set(targetSeat, { peerId, connected: true });
           clearTimeout(peerDisconnectTimers.get(targetSeat));
-          if (state && state.players[targetSeat]) {
-            state.players[targetSeat].isAI = false;
-            state.players[targetSeat].name = t('seatLabel', { n: targetSeat + 1 });
+          peerDisconnectTimers.delete(targetSeat);
+          uiState.controllerEpoch += 1;
+          if (state) {
+            state.controllerEpoch = uiState.controllerEpoch;
+            state.seq = (state.seq || 0) + 1;
+            if (state.turn === targetSeat) clearAiTimer();
+            if (state.players[targetSeat]) {
+              state.players[targetSeat].isAI = false;
+              state.players[targetSeat].name = t('seatLabel', { n: targetSeat + 1 });
+            }
           }
           if (uiState.seatConfigs[targetSeat]) {
             uiState.seatConfigs[targetSeat].isAI = false;
@@ -629,20 +681,36 @@
         if (seat !== -1) {
           if (reason === 'voluntary') {
             seatPeers.delete(seat);
-            if (state && state.players[seat]) state.players[seat].isAI = true;
+            clearTimeout(peerDisconnectTimers.get(seat));
+            peerDisconnectTimers.delete(seat);
+            uiState.controllerEpoch += 1;
+            if (state) {
+              state.controllerEpoch = uiState.controllerEpoch;
+              state.seq = (state.seq || 0) + 1;
+              if (state.players[seat]) state.players[seat].isAI = true;
+            }
             if (uiState.seatConfigs[seat]) uiState.seatConfigs[seat].isAI = true;
             showToast(t('peerHandover', { name: t('seatLabel', { n: seat + 1 }) }));
+            broadcastP2PState();
             scheduleAiIfNeeded();
           } else {
             showToast(t('peerDisconnected', { name: t('seatLabel', { n: seat + 1 }) }));
+            const timeoutEpoch = uiState.controllerEpoch;
+            const timeoutHand = state ? state.handNumber : 0;
+            clearTimeout(peerDisconnectTimers.get(seat));
             const tm = setTimeout(() => {
-              if (state && !state.ended) {
-                state.players[seat].folded = true;
-                state.ended = true;
-                state.turn = -1;
+              peerDisconnectTimers.delete(seat);
+              if (state && !state.ended && state.handNumber === timeoutHand && uiState.controllerEpoch === timeoutEpoch && state.players[seat]) {
+                seatPeers.delete(seat);
+                uiState.controllerEpoch += 1;
+                state.controllerEpoch = uiState.controllerEpoch;
+                state.seq = (state.seq || 0) + 1;
+                state.players[seat].isAI = true;
+                if (uiState.seatConfigs[seat]) uiState.seatConfigs[seat].isAI = true;
                 showToast(t('peerTimeout', { name: t('seatLabel', { n: seat + 1 }) }));
                 renderAll();
                 broadcastP2PState();
+                scheduleAiIfNeeded();
               }
             }, window.OmahaP2P.RECONNECT_WINDOW_MS);
             peerDisconnectTimers.set(seat, tm);
@@ -657,22 +725,36 @@
           if (msg.type === 'omh_action') {
             const seat = findSeatByPeer(fromPeer);
             if (seat !== -1 && state && seat === state.turn) {
-              performAction(seat, msg.action, msg.amount, { fromNet: true });
+              performAction(seat, msg.action, msg.amount, { fromNet: true, reqId: msg.reqId, seq: msg.seq, controllerEpoch: msg.controllerEpoch });
             }
           } else if (msg.type === 'omh_undo_req') {
             openUndoRequestModal(t('seatLabel', { n: (findSeatByPeer(fromPeer) + 1) || 2 }), () => executeUndo());
           } else if (msg.type === 'mp_key_handover') {
             const seat = findSeatByPeer(fromPeer);
             if (seat !== -1 && state && state.players[seat]) {
+              seatPeers.delete(seat);
+              clearTimeout(peerDisconnectTimers.get(seat));
+              peerDisconnectTimers.delete(seat);
+              uiState.controllerEpoch += 1;
+              state.controllerEpoch = uiState.controllerEpoch;
+              state.seq = (state.seq || 0) + 1;
               state.players[seat].isAI = true;
               if (uiState.seatConfigs[seat]) uiState.seatConfigs[seat].isAI = true;
               showToast(t('peerHandover', { name: t('seatLabel', { n: seat + 1 }) }));
+              broadcastP2PState();
               scheduleAiIfNeeded();
             }
           }
         } else {
           if ((msg.type === 'omh_state' || msg.type === 'state_sync') && msg.state) {
-            if (typeof msg.yourSeat === 'number' && msg.yourSeat >= 0) uiState.mySeat = msg.yourSeat;
+            const incomingHand = Number.isInteger(msg.state.handNumber) ? msg.state.handNumber : 0;
+            const incomingSeq = typeof msg.state.seq === 'number' && Number.isFinite(msg.state.seq) ? msg.state.seq : null;
+            if (incomingHand < p2pSyncedHand || (incomingHand === p2pSyncedHand && incomingSeq !== null && incomingSeq <= p2pSyncedSeq)) {
+              return;
+            }
+            p2pSyncedHand = incomingHand;
+            if (incomingSeq !== null) p2pSyncedSeq = incomingSeq;
+            if (Number.isInteger(msg.yourSeat) && msg.yourSeat >= 0) uiState.mySeat = msg.yourSeat;
             const incomingBoard = Array.isArray(msg.state.board) ? msg.state.board.slice() : [];
             const incomingPlayers = Array.isArray(msg.state.players)
               ? msg.state.players.map(p => Object.assign({}, p, { hole: Array.isArray(p.hole) ? p.hole.slice() : [] }))
@@ -700,13 +782,19 @@
     updateP2PRoomUI();
   }
 
-  function stopP2P() {
-    for (const tm of peerDisconnectTimers.values()) clearTimeout(tm);
-    peerDisconnectTimers.clear();
-    if (p2p) { p2p.close(); p2p = null; }
+  function stopP2P(opts) {
+    cleanup({ closeP2P: true });
+    seatPeers.clear();
     uiState.p2pRoom = '';
+    uiState.p2pIsHost = false;
     uiState.isSpectator = false;
+    uiState.mySeat = 0;
+    uiState.p2pPeerCount = 1;
+    uiState.p2pSpectators = 0;
+    p2pSyncedSeq = -1;
+    p2pSyncedHand = 0;
     mpProto = null;
+    if (!opts || opts.resetSeats !== false) resetRemoteSeatsToAi();
     updateP2PRoomUI();
   }
 
@@ -1400,9 +1488,10 @@
   }
 
   function loadPuzzle(puzzleId) {
-    clearAiTimer();
     const res = Core.loadPuzzleState(puzzleId);
     if (!res) return false;
+    stopP2P();
+    uiState.controllerEpoch += 1;
     state = res.state;
     uiState.rules = Core.normalizeRules(state.rules);
     uiState.activePuzzle = res.puzzle;
@@ -1649,7 +1738,7 @@
       uiState.fourColor = document.getElementById('fourColorToggle').checked;
       uiState.p2pTransport = document.getElementById('p2pTransportSelect').value;
       if (pendingMode !== 'p2p') {
-        stopP2P();
+        stopP2P({ resetSeats: pendingMode === 'solo' });
         uiState.playMode = pendingMode;
         if (uiState.seatConfigs.length !== nextRules.playerCount) {
           uiState.seatConfigs = defaultSeatConfigs(nextRules.playerCount, pendingMode);
@@ -1712,7 +1801,7 @@
 
     // Record Save / Load (#ioDialog)
     document.getElementById('ioBtn').onclick = () => {
-      document.getElementById('ioTextarea').value = state ? Core.serializeRecord(state, { viewerSeat: activeViewerSeat(), hidePrivate: false }) : '';
+      document.getElementById('ioTextarea').value = state ? Core.serializeRecord(state, { viewerSeat: activeViewerSeat(), hidePrivate: uiState.curtainSeat >= 0 || uiState.playMode === 'p2p' }) : '';
       document.getElementById('ioStatus').textContent = '';
       document.getElementById('ioDialog').showModal();
     };
@@ -1734,8 +1823,11 @@
       const status = document.getElementById('ioStatus');
       if (!raw) { status.textContent = t('ioEmpty'); return; }
       try {
+        cleanup();
+        uiState.controllerEpoch += 1;
         const res = Core.parseRecord(raw);
         state = res.state;
+        state.controllerEpoch = uiState.controllerEpoch;
         uiState.rules = Core.normalizeRules(res.rules);
         uiState.activePuzzle = null;
         uiState.showResult = Boolean(state.ended);
@@ -1743,6 +1835,7 @@
         redoStack = [];
         syncDraftBetToLegal();
         renderAll();
+        scheduleAiIfNeeded();
         document.getElementById('ioDialog').close();
         showToast(t('ioLoaded', { a: res.appliedActions, t: res.totalActions }));
       } catch (err) {
@@ -1792,7 +1885,7 @@
       showToast(ok ? t('copied') : t('copyFailed'));
     };
     document.getElementById('shareCopyRecordBtn').onclick = async () => {
-      const txt = state ? Core.serializeRecord(state, { viewerSeat: activeViewerSeat(), hidePrivate: false }) : '';
+      const txt = state ? Core.serializeRecord(state, { viewerSeat: activeViewerSeat(), hidePrivate: uiState.curtainSeat >= 0 || uiState.playMode === 'p2p' }) : '';
       const ok = await safeCopyText(txt);
       showToast(ok ? t('copied') : t('copyFailed'));
     };

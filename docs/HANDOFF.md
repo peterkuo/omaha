@@ -78,5 +78,23 @@ node C:\projects\webApp\webapp-kit\tools\publish-app.mjs omaha --sync --queue
   - G6b `test-e2e-edge.mjs`：PASS（桌機 `1280×800` 與手機 `390×844` 皆 0px 溢出、4 分頁保留 `draftBet=250`、5-Card PLO 手機 0px 溢出、2+3 亮框、4×13 矩陣 52 格＋遮罩隱藏、QR 184×184、雙分頁 P2P `OM99`、`file://` 離線單檔、0 console error）
 - 實機待測項目：iPhone/iPad Safari 與 Android Chrome 安裝至主畫面、頂端安全區清晰度、實體觸控手感與跨裝置 PeerJS WebRTC 連線。
 
+## 2026-12-26 七點式穩定性 QA 審查與千局壓測驗收
+- **修復 Bug 數（最小局部 Diff，共 8 項）**：
+  1. `omaha-core.js` `applyAction`：補齊 `NaN`/`Infinity`/`boolean`/`''` 下注金額拒絕與 `Number.isInteger(seat)` 防護，避免 `NaN` 穿透破壞籌碼守恆。
+  2. `omaha-core.js` `applyAction`：於終局判斷前補上 `reqId` 冪等（`lastReqIds` 上限 128）、單調 `seq` 亂序丟棄與 `controllerEpoch` 過期防護。
+  3. `omaha-core.js` `legalActions`：修復短籌碼盲注下底池限注 `maxTo < minTo` 壞區間（`maxTo > currentBet && minTo > maxTo` 時收斂 `minTo = maxTo`）。
+  4. `omaha-core.js` `visibleState`：`viewerSeat` 改用 `Number.isInteger` 嚴格判別並深拷貝 `winners` 內層陣列（防止 UI 突變核心狀態）。
+  5. `omaha-ai.js` `clampRaise`：補上 `Number.isFinite(desired)` 防護。
+  6. `p2p-net.js` `filterSpectatorMessage`：`omh_state`/`state_sync` 的 `players` 非陣列時改回 `null`，並補濾 `seed`/`undoStack`/`redoStack`/`lastReqIds`/`privateHole` 與局中 `proof`。
+  7. `app.js` `onPeerLeave` 斷線逾時計時器：原直接設 `state.ended = true` 會跳過結算令底池籌碼蒸發且未驗 `(handNumber, controllerEpoch)`；改為核對 `(handNumber, controllerEpoch)` 後安全交棒 AI 並廣播重排程。
+  8. `app.js` 集中式 `cleanup()`、`stopP2P()` 與 P2P 狀態同步：離房重設 `mySeat`/`p2pIsHost`/`seatPeers`/`p2pSyncedSeq`/`p2pSyncedHand`/遠端 AI 席位（保留 `modeDialog` 切 `local` 時不覆蓋）；`startNewHand`/`loadPuzzle`/`ioImportBtn` 補清理與 `controllerEpoch` 遞增、`executeUndo`/`handleForward` 遞增 `seq`/`controllerEpoch`、客端驗 `(handNumber, seq)`、匯出牌譜遮罩／P2P 下啟用 `hidePrivate`；`performAction` 附帶 `reqId`/`seq`/`controllerEpoch`。
+- **驗證結果**：
+  - `node tools/state-test.mjs`：`PASS: [omaha] 1000 games, 0 errors`（涵蓋 PLO/PLO8/NLO/FLO/PLO5 與 2–6 人桌、10% 重複 `reqId`、10% 舊 `seq`、5% 斷線重連 `controllerEpoch` 切換、每 5 步序列化往返與資訊隔離、52 張與籌碼守恆、每 100 局記憶體檢查＋6 項針對性回歸斷言）
+  - `node tools/offline.mjs`：已重建
+  - `node --test tools/verify.mjs`：16/16 PASS
+  - `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs C:\projects\webApp\omaha`：0 error(s), 0 warn(s)
+  - `test-differential.mjs` / `test-properties.mjs` / `test-crypto-p2p.mjs` / `test-mutation.mjs`（12/12 killed）：全數 PASS
+- `[KNOWN_BUGS_CANDIDATE]` [斷線逾時跳過結算與短籌碼底池上限反轉] P2P 斷線逾時計時器不可直接設 `state.ended=true`（會跳過結算／退池令底池籌碼蒸發），須綁定 `(handNumber, controllerEpoch)` 並交棒 AI 或走統一結算；且上限型下注（如 Pot-Limit）若 `maxTo < minTo` 而 `maxTo > currentBet`，須收斂 `minTo = maxTo` 避免死區間。
+
 ## 已知限制與下一步
 - 下一步：由總控窗口於 GitHub 冷卻期結束後執行上方一鍵補發布指令，完成建倉、Pages 部署、Local 登記與 `webApps` 公開清單同步。

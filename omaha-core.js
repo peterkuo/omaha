@@ -657,7 +657,10 @@
       ended: s.ended,
       uncalledRefund: s.uncalledRefund ? Object.assign({}, s.uncalledRefund) : null,
       puzzleId: s.puzzleId || null,
-      cryptoProofOk: s.cryptoProofOk
+      cryptoProofOk: s.cryptoProofOk,
+      seq: s.seq || 0,
+      controllerEpoch: s.controllerEpoch || 0,
+      lastReqIds: Array.isArray(s.lastReqIds) ? s.lastReqIds.slice() : []
     };
   }
 
@@ -845,7 +848,10 @@
       ended: false,
       uncalledRefund: null,
       puzzleId: o.puzzleId || null,
-      cryptoProofOk: null
+      cryptoProofOk: null,
+      seq: 0,
+      controllerEpoch: 0,
+      lastReqIds: []
     };
 
     if (shouldAutoRunout(state)) {
@@ -874,7 +880,7 @@
     };
     if (!state || state.ended) return empty;
     const idx = seat == null ? state.turn : seat;
-    if (idx !== state.turn || idx < 0 || idx >= state.players.length) return empty;
+    if (!Number.isInteger(idx) || idx !== state.turn || idx < 0 || idx >= state.players.length) return empty;
     const p = state.players[idx];
     if (p.folded || p.allIn || p.stack <= 0) return empty;
 
@@ -906,6 +912,7 @@
     let maxTo = allInTo;
     if (isPotLimit) {
       maxTo = Math.min(allInTo, potRaiseToRaw);
+      if (maxTo > state.currentBet && minTo > maxTo) minTo = maxTo;
     } else if (isLimit) {
       maxTo = Math.min(allInTo, state.currentBet + unit);
       minTo = maxTo;
@@ -1210,9 +1217,14 @@
     }
   }
 
-  function applyAction(state, seat, action, targetAmount) {
+  function applyAction(state, seat, action, targetAmount, meta) {
+    // Idempotency / stale-seq / controllerEpoch guards MUST run before terminal ended check.
+    const reqId = meta && typeof meta.reqId === 'string' && meta.reqId ? meta.reqId : null;
+    if (reqId && Array.isArray(state.lastReqIds) && state.lastReqIds.includes(reqId)) return state;
+    if (meta && typeof meta.seq === 'number' && Number.isFinite(meta.seq) && meta.seq < (state.seq || 0)) return state;
+    if (meta && typeof meta.controllerEpoch === 'number' && Number.isFinite(meta.controllerEpoch) && meta.controllerEpoch < (state.controllerEpoch || 0)) return state;
     if (state.ended) throw new Error('Hand already ended');
-    if (seat !== state.turn) throw new Error('Not seat ' + seat + ' turn (expected ' + state.turn + ')');
+    if (!Number.isInteger(seat) || seat !== state.turn) throw new Error('Not seat ' + seat + ' turn (expected ' + state.turn + ')');
     const legal = legalActions(state, seat);
     const next = cloneState(state);
     const p = next.players[seat];
@@ -1247,8 +1259,16 @@
       if (next.street === 'preflop' && !p.vpipThisHand) { p.vpipThisHand = true; p.vpipCount += 1; }
       next.history.push({ street: next.street, seat, action: p.allIn ? 'allin' : 'call', amount: pay });
     } else if (act === 'bet' || act === 'raise' || act === 'allin') {
-      let toAmt = targetAmount == null ? legal.minTo : Math.round(Number(targetAmount));
-      if (act === 'allin') toAmt = legal.allInTo;
+      let toAmt;
+      if (act === 'allin') {
+        toAmt = legal.allInTo;
+      } else if (targetAmount == null) {
+        toAmt = legal.minTo;
+      } else if (typeof targetAmount === 'boolean' || targetAmount === '' || !Number.isFinite(Number(targetAmount))) {
+        throw new Error('Invalid raise size ' + targetAmount);
+      } else {
+        toAmt = Math.round(Number(targetAmount));
+      }
       if (!legal.canBet && !legal.canRaise) throw new Error('Bet/Raise not allowed');
       if (act === 'allin' && legal.isLimit) throw new Error('Use bet/raise in Limit Omaha');
       if (toAmt < legal.minTo || toAmt > legal.maxTo) {
@@ -1301,6 +1321,14 @@
       throw new Error('Unknown action: ' + action);
     }
 
+    next.seq = (state.seq || 0) + 1;
+    if (reqId) {
+      const ids = Array.isArray(next.lastReqIds) ? next.lastReqIds : [];
+      ids.push(reqId);
+      if (ids.length > 128) ids.splice(0, ids.length - 128);
+      next.lastReqIds = ids;
+    }
+
     next.pots = buildPots(next.players);
 
     const alive = next.players.filter(pl => !pl.folded);
@@ -1320,11 +1348,13 @@
 
   // Strict visibleState projection — ZERO hidden hole cards, ZERO future board/deck!
   function visibleState(state, viewerSeat) {
-    const isSpectator = viewerSeat == null || viewerSeat < 0 || viewerSeat >= state.players.length;
+    const isSpectator = !Number.isInteger(viewerSeat) || viewerSeat < 0 || viewerSeat >= state.players.length;
     const revealedSet = new Set(Array.isArray(state.revealedSeats) ? state.revealedSeats : []);
     return {
       rules: Object.assign({}, state.rules),
       handNumber: state.handNumber,
+      seq: state.seq || 0,
+      controllerEpoch: state.controllerEpoch || 0,
       dealer: state.dealer,
       sbSeat: state.sbSeat,
       bbSeat: state.bbSeat,
@@ -1343,7 +1373,14 @@
       pot: totalPotAmount(state.players),
       pots: state.pots.map(p => ({ name: p.name, amount: p.amount, eligible: p.eligible.slice() })),
       ended: state.ended,
-      winners: state.winners ? state.winners.map(w => Object.assign({}, w)) : null,
+      winners: state.winners ? state.winners.map(w => Object.assign({}, w, {
+        pots: Array.isArray(w.pots) ? w.pots.slice() : [],
+        bestCards: Array.isArray(w.bestCards) ? w.bestCards.slice() : [],
+        bestHoleCards: Array.isArray(w.bestHoleCards) ? w.bestHoleCards.slice() : [],
+        bestBoardCards: Array.isArray(w.bestBoardCards) ? w.bestBoardCards.slice() : [],
+        lowHoleCards: Array.isArray(w.lowHoleCards) ? w.lowHoleCards.slice() : [],
+        lowBoardCards: Array.isArray(w.lowBoardCards) ? w.lowBoardCards.slice() : []
+      })) : null,
       revealedSeats: [...revealedSet],
       uncalledRefund: state.uncalledRefund ? Object.assign({}, state.uncalledRefund) : null,
       viewerSeat: isSpectator ? -1 : viewerSeat,
@@ -1742,7 +1779,10 @@
       ended: false,
       uncalledRefund: null,
       puzzleId: pz.id,
-      cryptoProofOk: null
+      cryptoProofOk: null,
+      seq: 0,
+      controllerEpoch: 0,
+      lastReqIds: []
     };
     return { state: st, puzzle: pz };
   }
@@ -1791,6 +1831,7 @@
     legalActions,
     applyAction,
     visibleState,
+    sanitizeStateForPlayer: visibleState,
     serializeRecord,
     parseRecord,
     loadPuzzleState

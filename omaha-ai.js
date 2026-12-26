@@ -403,6 +403,7 @@
 
   function clampRaise(legal, desired) {
     if (!legal.canBet && !legal.canRaise) return 0;
+    if (!Number.isFinite(desired)) return legal.minTo;
     const v = Math.round(desired);
     if (v <= legal.minTo) return legal.minTo;
     if (v >= legal.maxTo) return legal.maxTo;
