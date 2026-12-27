@@ -100,6 +100,7 @@ async function openTab(targetUrl) {
   await c.ready;
   await c.send('Runtime.enable');
   await c.send('Page.enable');
+  try { await c.send('Browser.setDownloadBehavior', { behavior: 'deny' }); } catch { /* ignore */ }
   return { client: c, id: info.id };
 }
 

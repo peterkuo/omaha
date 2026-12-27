@@ -4,6 +4,15 @@
 // Complies with webapp-kit languages.md, R034, R042, and Poker Constitution terminology rules.
 const messages = {
   en: {
+    p2pLobbyTitle: "Online Lobby",
+    shellTheme: "Background & panel eye-care tint",
+    shellWarm: "Warm Cream",
+    shellParchment: "Soft Parchment",
+    shellMoss: "Forest Mist",
+    shellStone: "Stone Gray",
+    shellPineDark: "Pine Ink",
+    shellWalnut: "Walnut Dark",
+    shellCustom: "Custom color",
     name: 'English',
     appTitle: 'Omaha Poker',
     pastTitle: 'Version history',
@@ -284,6 +293,15 @@ const messages = {
     helpLeisure: '<strong>Casual Play Only:</strong> This app uses <strong>virtual chips exclusively</strong> with free instant rebuy when busted. No real money, deposits, cash-outs, or gambling links.'
   },
   'zh-TW': {
+    p2pLobbyTitle: "連線大廳",
+    shellTheme: "背景與功能區護眼配色",
+    shellWarm: "暖米白",
+    shellParchment: "柔暖羊皮紙",
+    shellMoss: "森霧淺綠",
+    shellStone: "霧石淺灰",
+    shellPineDark: "松林深墨",
+    shellWalnut: "胡桃暗木",
+    shellCustom: "自訂色票",
     name: '繁體中文',
     appTitle: '奧馬哈撲克',
     pastTitle: '歷史版本',
@@ -564,6 +582,15 @@ const messages = {
     helpLeisure: '<strong>純休閒免費娛樂：</strong>本遊戲<strong>僅使用虛擬籌碼</strong>，歸零可一鍵免費補充。零真錢、零儲值、零兌換、零賭博導流。'
   },
   'zh-CN': {
+    p2pLobbyTitle: "联机大厅",
+    shellTheme: "背景与功能区护眼配色",
+    shellWarm: "暖米白",
+    shellParchment: "柔暖羊皮纸",
+    shellMoss: "森雾浅绿",
+    shellStone: "雾石浅灰",
+    shellPineDark: "松林深墨",
+    shellWalnut: "胡桃暗木",
+    shellCustom: "自定义色板",
     name: '简体中文',
     appTitle: '奥马哈扑克',
     pastTitle: '历史版本',
@@ -847,6 +874,7 @@ const messages = {
 
 const EXTRA_LOCALES = {
   ja: {
+    p2pLobbyTitle: "オンラインロビー", shellTheme: "背景・パネルの目に優しい配色", shellWarm: "ウォームクリーム", shellParchment: "ソフトパーチメント", shellMoss: "フォレストミスト", shellStone: "ストーングレー", shellPineDark: "パインインク", shellWalnut: "ウォールナット暗木", shellCustom: "カスタム色",
     name: '日本語', appTitle: 'オマハポーカー', help: 'ヘルプ', close: '閉じる', language: '言語', auto: '自動検出',
     modeSolo: 'AI対戦', modeLocal: '同じ端末で対戦', modeP2P: 'オンライン P2P', modeSpectate: '観戦中', modePuzzle: '問題集',
     casualNotice: '仮想チップのみ', potLabel: 'ポット', fold: 'フォールド', check: 'チェック', call: 'コール {n}',
@@ -862,6 +890,7 @@ const EXTRA_LOCALES = {
     fixedVersion: 'HTML ファイルはオンラインでも自動更新されません。新版は再ダウンロードしてください。'
   },
   ko: {
+    p2pLobbyTitle: "온라인 로비", shellTheme: "배경 및 패널 눈 보호 색상", shellWarm: "웜 크림", shellParchment: "소프트 양피지", shellMoss: "포레스트 미스트", shellStone: "스톤 그레이", shellPineDark: "파인 잉크", shellWalnut: "월넛 다크", shellCustom: "사용자 지정 색상",
     name: '한국어', appTitle: '오마하 포커', help: '도움말', close: '닫기', language: '언어', auto: '자동 감지',
     modeSolo: 'AI 대전', modeLocal: '함께 플레이', modeP2P: '온라인 P2P', modeSpectate: '관전 중', modePuzzle: '퍼즐',
     casualNotice: '가상 칩 전용', potLabel: '팟', fold: '폴드', check: '체크', call: '콜 {n}',
@@ -877,6 +906,7 @@ const EXTRA_LOCALES = {
     fixedVersion: 'HTML 파일은 온라인에서도 자동 업데이트되지 않습니다.'
   },
   es: {
+    p2pLobbyTitle: "Sala en línea", shellTheme: "Tono suave para fondo y paneles", shellWarm: "Crema cálido", shellParchment: "Pergamino suave", shellMoss: "Niebla bosque", shellStone: "Gris piedra", shellPineDark: "Tinta pino", shellWalnut: "Nogal oscuro", shellCustom: "Color personalizado",
     name: 'Español', appTitle: 'Póker Omaha', help: 'Ayuda', close: 'Cerrar', language: 'Idioma', auto: 'Automático',
     modeSolo: 'Contra IA', modeLocal: 'Mismo dispositivo', modeP2P: 'P2P en línea', modeSpectate: 'Espectador', modePuzzle: 'Puzles',
     casualNotice: 'Solo fichas virtuales', potLabel: 'Bote', fold: 'Retirarse', check: 'Pasar', call: 'Igualar {n}',
@@ -892,6 +922,7 @@ const EXTRA_LOCALES = {
     fixedVersion: 'El archivo HTML no se actualiza nunca, ni en línea.'
   },
   pt: {
+    p2pLobbyTitle: "Lobby Online", shellTheme: "Tom confortável de fundo e painéis", shellWarm: "Creme quente", shellParchment: "Pergaminho suave", shellMoss: "Névoa floresta", shellStone: "Cinza pedra", shellPineDark: "Tinta pinho", shellWalnut: "Nogueira escura", shellCustom: "Cor personalizada",
     name: 'Português', appTitle: 'Pôquer Omaha', help: 'Ajuda', close: 'Fechar', language: 'Idioma', auto: 'Automático',
     modeSolo: 'Contra IA', modeLocal: 'Mesmo aparelho', modeP2P: 'P2P Online', modeSpectate: 'Assistindo', modePuzzle: 'Desafios',
     casualNotice: 'Apenas fichas virtuais', potLabel: 'Pote', fold: 'Correr', check: 'Mesa', call: 'Pagar {n}',
@@ -907,6 +938,7 @@ const EXTRA_LOCALES = {
     fixedVersion: 'O arquivo HTML nunca se atualiza sozinho, mesmo online.'
   },
   fr: {
+    p2pLobbyTitle: "Salon en ligne", shellTheme: "Teinte reposante (fond et panneaux)", shellWarm: "Crème chaude", shellParchment: "Parchemin doux", shellMoss: "Brume forêt", shellStone: "Gris pierre", shellPineDark: "Encre pin", shellWalnut: "Noyer sombre", shellCustom: "Couleur personnalisée",
     name: 'Français', appTitle: 'Poker Omaha', help: 'Aide', close: 'Fermer', language: 'Langue', auto: 'Automatique',
     modeSolo: 'Solo vs IA', modeLocal: 'Même appareil', modeP2P: 'P2P en ligne', modeSpectate: 'Spectateur', modePuzzle: 'Puzzles',
     casualNotice: 'Jetons virtuels uniquement', potLabel: 'Pot', fold: 'Se coucher', check: 'Parole', call: 'Suivre {n}',
@@ -922,6 +954,7 @@ const EXTRA_LOCALES = {
     fixedVersion: 'Le fichier HTML ne se met jamais à jour, même en ligne.'
   },
   de: {
+    p2pLobbyTitle: "Online-Lobby", shellTheme: "Augenschonender Hintergrundton", shellWarm: "Warmes Creme", shellParchment: "Sanftes Pergament", shellMoss: "Waldnebel", shellStone: "Steingrau", shellPineDark: "Kieferntinte", shellWalnut: "Walnuss Dunkel", shellCustom: "Eigene Farbe",
     name: 'Deutsch', appTitle: 'Omaha Poker', help: 'Hilfe', close: 'Schließen', language: 'Sprache', auto: 'Automatisch',
     modeSolo: 'Solo gegen KI', modeLocal: 'Pass & Play', modeP2P: 'Online-P2P', modeSpectate: 'Zuschauen', modePuzzle: 'Rätsel',
     casualNotice: 'Nur Spielgeld', potLabel: 'Pot', fold: 'Passen', check: 'Schieben', call: 'Mitgehen {n}',
@@ -937,6 +970,7 @@ const EXTRA_LOCALES = {
     fixedVersion: 'Die HTML-Datei aktualisiert sich auch online nicht automatisch.'
   },
   it: {
+    p2pLobbyTitle: "Lobby online", shellTheme: "Tinta riposante sfondo e pannelli", shellWarm: "Crema caldo", shellParchment: "Pergamena morbida", shellMoss: "Nebbia bosco", shellStone: "Grigio pietra", shellPineDark: "Inchiostro pino", shellWalnut: "Noce scuro", shellCustom: "Colore personalizzato",
     name: 'Italiano', appTitle: 'Poker Omaha', help: 'Aiuto', close: 'Chiudi', language: 'Lingua', auto: 'Automatico',
     modeSolo: 'Solo vs IA', modeLocal: 'Stesso dispositivo', modeP2P: 'P2P Online', modeSpectate: 'Spettatore', modePuzzle: 'Puzzle',
     casualNotice: 'Solo fiches virtuali', potLabel: 'Piatto', fold: 'Lascia', check: 'Check', call: 'Chiama {n}',
@@ -952,6 +986,7 @@ const EXTRA_LOCALES = {
     fixedVersion: 'Il file HTML non si aggiorna mai da solo, neanche online.'
   },
   ru: {
+    p2pLobbyTitle: "Онлайн-лобби", shellTheme: "Комфортный оттенок фона и панелей", shellWarm: "Тёплый крем", shellParchment: "Мягкий пергамент", shellMoss: "Лесной туман", shellStone: "Каменный серый", shellPineDark: "Хвойная тьма", shellWalnut: "Тёмный орех", shellCustom: "Свой цвет",
     name: 'Русский', appTitle: 'Омаха покер', help: 'Справка', close: 'Закрыть', language: 'Язык', auto: 'Авто',
     modeSolo: 'Против ИИ', modeLocal: 'На одном экране', modeP2P: 'Онлайн P2P', modeSpectate: 'Зритель', modePuzzle: 'Задачи',
     casualNotice: 'Только виртуальные фишки', potLabel: 'Банк', fold: 'Пас', check: 'Чек', call: 'Колл {n}',
@@ -967,6 +1002,7 @@ const EXTRA_LOCALES = {
     fixedVersion: 'Файл HTML никогда не обновляется сам, даже в сети.'
   },
   tr: {
+    p2pLobbyTitle: "Çevrimiçi Lobi", shellTheme: "Göz yormayan arka plan ve panel tonu", shellWarm: "Sıcak Krem", shellParchment: "Yumuşak Parşömen", shellMoss: "Orman Sisi", shellStone: "Taş Grisi", shellPineDark: "Çam Mürekkebi", shellWalnut: "Koyu Ceviz", shellCustom: "Özel renk",
     name: 'Türkçe', appTitle: 'Omaha Pokeri', help: 'Yardım', close: 'Kapat', language: 'Dil', auto: 'Otomatik',
     modeSolo: 'Yapay Zekâ', modeLocal: 'Aynı Cihaz', modeP2P: 'Çevrimiçi P2P', modeSpectate: 'İzleyici', modePuzzle: 'Bulmaca',
     casualNotice: 'Yalnızca sanal fiş', potLabel: 'Pot', fold: 'Pas', check: 'Kontrol', call: 'Gör {n}',
@@ -982,6 +1018,7 @@ const EXTRA_LOCALES = {
     fixedVersion: 'HTML dosyası çevrimiçi olsa bile kendini güncellemez.'
   },
   ar: {
+    p2pLobbyTitle: "غرفة اللعب عبر الإنترنت", shellTheme: "لون مريح للعين للخلفية واللوحات", shellWarm: "كريمي دافئ", shellParchment: "رقّ ناعم", shellMoss: "ضباب الغابة", shellStone: "رمادي حجري", shellPineDark: "حبر الصنوبر", shellWalnut: "جوز داكن", shellCustom: "لون مخصص",
     name: 'العربية', appTitle: 'بوكر أوماها', help: 'مساعدة', close: 'إغلاق', language: 'اللغة', auto: 'تلقائي',
     modeSolo: 'ضد الذكاء الاصطناعي', modeLocal: 'نفس الجهاز', modeP2P: 'P2P مباشر', modeSpectate: 'مشاهدة', modePuzzle: 'ألغاز',
     casualNotice: 'فيشات افتراضية فقط', potLabel: 'الوعاء', fold: 'انسحاب', check: 'تمرير', call: 'مجاراة {n}',
@@ -997,6 +1034,7 @@ const EXTRA_LOCALES = {
     fixedVersion: 'لا يتحدث ملف HTML تلقائيًا أبدًا حتى عبر الإنترنت.'
   },
   hi: {
+    p2pLobbyTitle: "ऑनलाइन लॉबी", shellTheme: "आँखों के लिए आरामदेह पृष्ठभूमि रंग", shellWarm: "वॉर्म क्रीम", shellParchment: "सॉफ़्ट पार्चमेंट", shellMoss: "फ़ॉरेस्ट मिस्ट", shellStone: "स्टोन ग्रे", shellPineDark: "पाइन इंक", shellWalnut: "डार्क वॉलनट", shellCustom: "कस्टम रंग",
     name: 'हिन्दी', appTitle: 'ओमाहा पोकर', help: 'सहायता', close: 'बंद करें', language: 'भाषा', auto: 'स्वतः',
     modeSolo: 'AI बनाम', modeLocal: 'एक डिवाइस', modeP2P: 'ऑनलाइन P2P', modeSpectate: 'दर्शक', modePuzzle: 'पहेलियाँ',
     casualNotice: 'केवल वर्चुअल चिप्स', potLabel: 'पॉट', fold: 'फोल्ड', check: 'चेक', call: 'कॉल {n}',
@@ -1012,6 +1050,7 @@ const EXTRA_LOCALES = {
     fixedVersion: 'यह HTML फ़ाइल ऑनलाइन होने पर भी स्वतः अपडेट नहीं होती।'
   },
   bn: {
+    p2pLobbyTitle: "অনলাইন লবি", shellTheme: "চোখ-আরামদায়ক পটভূমি ও প্যানেল রং", shellWarm: "ওয়ার্ম ক্রিম", shellParchment: "সফট পার্চমেন্ট", shellMoss: "ফরেস্ট মিস্ট", shellStone: "স্টোন গ্রে", shellPineDark: "পাইন ইঙ্ক", shellWalnut: "ডার্ক ওয়ালনাট", shellCustom: "কাস্টম রং",
     name: 'বাংলা', appTitle: 'ওমাহা পোকার', help: 'সাহায্য', close: 'বন্ধ', language: 'ভাষা', auto: 'স্বয়ংক্রিয়',
     modeSolo: 'AI-এর সাথে', modeLocal: 'এক ডিভাইসে', modeP2P: 'অনলাইন P2P', modeSpectate: 'দর্শক', modePuzzle: 'পাজল',
     casualNotice: 'শুধু ভার্চুয়াল চিপস', potLabel: 'পট', fold: 'ফোল্ড', check: 'চেক', call: 'কল {n}',
@@ -1027,6 +1066,7 @@ const EXTRA_LOCALES = {
     fixedVersion: 'অনলাইনে থাকলেও HTML ফাইল কখনো নিজে থেকে আপডেট হয় না।'
   },
   id: {
+    p2pLobbyTitle: "Lobi Online", shellTheme: "Warna latar & panel ramah mata", shellWarm: "Krem Hangat", shellParchment: "Perkamen Lembut", shellMoss: "Kabut Hutan", shellStone: "Abu Batu", shellPineDark: "Tinta Pinus", shellWalnut: "Kenari Gelap", shellCustom: "Warna kustom",
     name: 'Bahasa Indonesia', appTitle: 'Poker Omaha', help: 'Bantuan', close: 'Tutup', language: 'Bahasa', auto: 'Otomatis',
     modeSolo: 'Lawan AI', modeLocal: 'Satu perangkat', modeP2P: 'P2P Daring', modeSpectate: 'Penonton', modePuzzle: 'Teka-teki',
     casualNotice: 'Hanya chip virtual', potLabel: 'Pot', fold: 'Fold', check: 'Check', call: 'Call {n}',
@@ -1042,6 +1082,7 @@ const EXTRA_LOCALES = {
     fixedVersion: 'File HTML tidak pernah memperbarui dirinya sendiri, meski daring.'
   },
   vi: {
+    p2pLobbyTitle: "Sảnh trực tuyến", shellTheme: "Tông màu dịu mắt nền & bảng điều khiển", shellWarm: "Kem ấm", shellParchment: "Giấy da dịu", shellMoss: "Sương rừng", shellStone: "Xám đá", shellPineDark: "Mực thông", shellWalnut: "Óc chó tối", shellCustom: "Màu tùy chỉnh",
     name: 'Tiếng Việt', appTitle: 'Poker Omaha', help: 'Trợ giúp', close: 'Đóng', language: 'Ngôn ngữ', auto: 'Tự động',
     modeSolo: 'Đấu với AI', modeLocal: 'Chơi chung máy', modeP2P: 'P2P Trực tuyến', modeSpectate: 'Khán giả', modePuzzle: 'Bài tập',
     casualNotice: 'Chỉ dùng chip ảo', potLabel: 'Pot', fold: 'Bỏ bài', check: 'Xem', call: 'Theo {n}',
@@ -1057,6 +1098,7 @@ const EXTRA_LOCALES = {
     fixedVersion: 'Tệp HTML này không bao giờ tự cập nhật, kể cả khi trực tuyến.'
   },
   th: {
+    p2pLobbyTitle: "ล็อบบี้ออนไลน์", shellTheme: "โทนสีพื้นหลังและแผงถนอมสายตา", shellWarm: "ครีมอุ่น", shellParchment: "กระดาษไขนุ่ม", shellMoss: "หมอกป่า", shellStone: "เทาหิน", shellPineDark: "หมึกสน", shellWalnut: "วอลนัตเข้ม", shellCustom: "สีกำหนดเอง",
     name: 'ไทย', appTitle: 'โอมาฮา โป๊กเกอร์', help: 'ช่วยเหลือ', close: 'ปิด', language: 'ภาษา', auto: 'อัตโนมัติ',
     modeSolo: 'เล่นกับ AI', modeLocal: 'สลับกันเล่น', modeP2P: 'ออนไลน์ P2P', modeSpectate: 'ผู้ชม', modePuzzle: 'โจทย์',
     casualNotice: 'ชิปเสมือนเท่านั้น', potLabel: 'พอต', fold: 'หมอบ', check: 'เช็ค', call: 'ตาม {n}',
