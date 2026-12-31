@@ -1209,6 +1209,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details>
         <a id="moreAppsLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore other apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=omaha&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
       </footer>
     </div>
   </dialog>
@@ -1396,7 +1397,7 @@ SOFTWARE.</pre></details>
   <!-- Non-shifting Top-Layer Manual Popover Toast -->
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v004';
+const RELEASE = 'v005';
 </script>
 <script>
 'use strict';
@@ -1691,7 +1692,8 @@ const messages = {
     helpUndo: '<strong>Undo &amp; Forward:</strong> Against AI, <strong>↶ Undo</strong> is always allowed immediately. Between human players (Pass &amp; Play or P2P), undo sends a request that the opponent can accept or decline.',
     helpEval: '<strong>◎ Eval &amp; Blockers:</strong> Turn on <strong>◎ Eval</strong> for exact 2+3 hand reading, nut draw outs, equity %, pot odds %, PLO max raise, and opponent-level win estimate. Use the <strong>Cards</strong> 4×13 matrix to track known blockers.',
     helpCrypto: '<strong>SRA-Verified P2P:</strong> Online rooms run host-side 257-bit <strong>Mental Poker SRA</strong> shuffling and verify the deck commitment proof automatically after each hand.',
-    helpLeisure: '<strong>Casual Play Only:</strong> This app uses <strong>virtual chips exclusively</strong> with free instant rebuy when busted. No real money, deposits, cash-outs, or gambling links.'
+    helpLeisure: '<strong>Casual Play Only:</strong> This app uses <strong>virtual chips exclusively</strong> with free instant rebuy when busted. No real money, deposits, cash-outs, or gambling links.',
+    feedback: "Report issue / suggestion / wish"
   },
   'zh-TW': {
     p2pLobbyTitle: "連線大廳",
@@ -1980,7 +1982,8 @@ const messages = {
     helpUndo: '<strong>悔棋與前進：</strong>對戰電腦時，<strong>↶ 悔棋</strong>永遠無條件立即同意；真人之間（同機傳玩／線上 P2P）則採請求制，由對方選擇接受或拒絕。',
     helpEval: '<strong>◎ 即時評估與記牌：</strong>開啟 <strong>◎ 評估</strong> 可檢視精確 2+3 成牌、高低牌資格、堅果聽牌 Outs、勝率、底池賠率與 PLO 滿池上限；切換至<strong>「記牌」</strong>4×13 矩陣即可追蹤阻擋牌。',
     helpCrypto: '<strong>SRA 驗證 P2P：</strong>線上房間由房主端以 257-bit <strong>Mental Poker SRA</strong> 加密洗牌，並於每局結束自動驗證牌局承諾證明。',
-    helpLeisure: '<strong>純休閒免費娛樂：</strong>本遊戲<strong>僅使用虛擬籌碼</strong>，歸零可一鍵免費補充。零真錢、零儲值、零兌換、零賭博導流。'
+    helpLeisure: '<strong>純休閒免費娛樂：</strong>本遊戲<strong>僅使用虛擬籌碼</strong>，歸零可一鍵免費補充。零真錢、零儲值、零兌換、零賭博導流。',
+    feedback: "回報問題／建議／敲碗"
   },
   'zh-CN': {
     p2pLobbyTitle: "联机大厅",
@@ -2269,7 +2272,8 @@ const messages = {
     helpUndo: '<strong>悔棋与前进：</strong>对战电脑时，<strong>↶ 悔棋</strong>永远无条件同意；真人之间则由对方接受或拒绝。',
     helpEval: '<strong>◎ 实时评估与记牌：</strong>开启 <strong>◎ 评估</strong> 可查看精确 2+3 成牌、高低牌资格、坚果听牌 Outs、胜率、底池赔率与 PLO 满池上限；切换至<strong>“记牌”</strong>4×13 矩阵可追踪阻挡牌。',
     helpCrypto: '<strong>SRA 验证 P2P：</strong>在线房间由房主端以 257-bit <strong>Mental Poker SRA</strong> 加密洗牌，并于局后自动验证承诺证明。',
-    helpLeisure: '<strong>纯休闲免费娱乐：</strong>本游戏<strong>仅使用虚拟筹码</strong>，归零可一键免费补充。零真钱、零充值、零赌博导流。'
+    helpLeisure: '<strong>纯休闲免费娱乐：</strong>本游戏<strong>仅使用虚拟筹码</strong>，归零可一键免费补充。零真钱、零充值、零赌博导流。',
+    feedback: "反馈问题／建议／许愿"
   }
 };
 
@@ -2288,7 +2292,8 @@ const EXTRA_LOCALES = {
     browserUpdates: 'このページを開くとブラウザが更新を確認します。',
     updates: 'インストール版を更新するには「更新を確認してインストール」を選択してください。',
     downloadHelp: '現在のバージョンをオフライン HTML ファイルとして保存します。',
-    fixedVersion: 'HTML ファイルはオンラインでも自動更新されません。新版は再ダウンロードしてください。'
+    fixedVersion: 'HTML ファイルはオンラインでも自動更新されません。新版は再ダウンロードしてください。',
+    feedback: "不具合報告・ご提案・リクエスト"
   },
   ko: {
     p2pLobbyTitle: "온라인 로비", shellTheme: "배경 및 패널 눈 보호 색상", shellWarm: "웜 크림", shellParchment: "소프트 양피지", shellMoss: "포레스트 미스트", shellStone: "스톤 그레이", shellPineDark: "파인 잉크", shellWalnut: "월넛 다크", shellCustom: "사용자 지정 색상",
@@ -2304,7 +2309,8 @@ const EXTRA_LOCALES = {
     browserUpdates: '페이지를 열 때 브라우저가 업데이트를 확인합니다.',
     updates: '설치된 앱은 “업데이트 확인 및 설치”를 눌러 업데이트하세요.',
     downloadHelp: '현재 버전을 오프라인 HTML 파일로 저장합니다.',
-    fixedVersion: 'HTML 파일은 온라인에서도 자동 업데이트되지 않습니다.'
+    fixedVersion: 'HTML 파일은 온라인에서도 자동 업데이트되지 않습니다.',
+    feedback: "문제 신고 / 제안 / 새 앱 요청"
   },
   es: {
     p2pLobbyTitle: "Sala en línea", shellTheme: "Tono suave para fondo y paneles", shellWarm: "Crema cálido", shellParchment: "Pergamino suave", shellMoss: "Niebla bosque", shellStone: "Gris piedra", shellPineDark: "Tinta pino", shellWalnut: "Nogal oscuro", shellCustom: "Color personalizado",
@@ -2320,7 +2326,8 @@ const EXTRA_LOCALES = {
     browserUpdates: 'El navegador busca actualizaciones al abrir esta página.',
     updates: 'Para actualizar la app instalada, pulsa “Buscar e instalar actualizaciones”.',
     downloadHelp: 'Guarda la versión actual como archivo HTML sin conexión.',
-    fixedVersion: 'El archivo HTML no se actualiza nunca, ni en línea.'
+    fixedVersion: 'El archivo HTML no se actualiza nunca, ni en línea.',
+    feedback: "Reportar problema / sugerencia / idea"
   },
   pt: {
     p2pLobbyTitle: "Lobby Online", shellTheme: "Tom confortável de fundo e painéis", shellWarm: "Creme quente", shellParchment: "Pergaminho suave", shellMoss: "Névoa floresta", shellStone: "Cinza pedra", shellPineDark: "Tinta pinho", shellWalnut: "Nogueira escura", shellCustom: "Cor personalizada",
@@ -2336,7 +2343,8 @@ const EXTRA_LOCALES = {
     browserUpdates: 'O navegador verifica atualizações ao abrir esta página.',
     updates: 'Para atualizar o app instalado, toque em “Verificar e instalar atualizações”.',
     downloadHelp: 'Salva a versão atual como arquivo HTML offline.',
-    fixedVersion: 'O arquivo HTML nunca se atualiza sozinho, mesmo online.'
+    fixedVersion: 'O arquivo HTML nunca se atualiza sozinho, mesmo online.',
+    feedback: "Relatar problema / sugestão / ideia"
   },
   fr: {
     p2pLobbyTitle: "Salon en ligne", shellTheme: "Teinte reposante (fond et panneaux)", shellWarm: "Crème chaude", shellParchment: "Parchemin doux", shellMoss: "Brume forêt", shellStone: "Gris pierre", shellPineDark: "Encre pin", shellWalnut: "Noyer sombre", shellCustom: "Couleur personnalisée",
@@ -2352,7 +2360,8 @@ const EXTRA_LOCALES = {
     browserUpdates: 'Votre navigateur vérifie les mises à jour à l’ouverture.',
     updates: 'Pour mettre à jour l’app installée, cliquez sur “Vérifier et installer les mises à jour”.',
     downloadHelp: 'Enregistre cette version en fichier HTML hors ligne.',
-    fixedVersion: 'Le fichier HTML ne se met jamais à jour, même en ligne.'
+    fixedVersion: 'Le fichier HTML ne se met jamais à jour, même en ligne.',
+    feedback: "Signaler un bug / suggestion / idée"
   },
   de: {
     p2pLobbyTitle: "Online-Lobby", shellTheme: "Augenschonender Hintergrundton", shellWarm: "Warmes Creme", shellParchment: "Sanftes Pergament", shellMoss: "Waldnebel", shellStone: "Steingrau", shellPineDark: "Kieferntinte", shellWalnut: "Walnuss Dunkel", shellCustom: "Eigene Farbe",
@@ -2368,7 +2377,8 @@ const EXTRA_LOCALES = {
     browserUpdates: 'Der Browser prüft beim Öffnen auf Updates.',
     updates: 'Zum Aktualisieren „Updates suchen und installieren“ wählen.',
     downloadHelp: 'Speichert die aktuelle Version als Offline-HTML-Datei.',
-    fixedVersion: 'Die HTML-Datei aktualisiert sich auch online nicht automatisch.'
+    fixedVersion: 'Die HTML-Datei aktualisiert sich auch online nicht automatisch.',
+    feedback: "Problem melden / Vorschlag / Wunsch"
   },
   it: {
     p2pLobbyTitle: "Lobby online", shellTheme: "Tinta riposante sfondo e pannelli", shellWarm: "Crema caldo", shellParchment: "Pergamena morbida", shellMoss: "Nebbia bosco", shellStone: "Grigio pietra", shellPineDark: "Inchiostro pino", shellWalnut: "Noce scuro", shellCustom: "Colore personalizzato",
@@ -2384,7 +2394,8 @@ const EXTRA_LOCALES = {
     browserUpdates: 'Il browser controlla gli aggiornamenti all’apertura.',
     updates: 'Per aggiornare l’app installata, premi “Controlla e installa aggiornamenti”.',
     downloadHelp: 'Salva la versione corrente come file HTML offline.',
-    fixedVersion: 'Il file HTML non si aggiorna mai da solo, neanche online.'
+    fixedVersion: 'Il file HTML non si aggiorna mai da solo, neanche online.',
+    feedback: "Segnala problema / suggerimento / idea"
   },
   ru: {
     p2pLobbyTitle: "Онлайн-лобби", shellTheme: "Комфортный оттенок фона и панелей", shellWarm: "Тёплый крем", shellParchment: "Мягкий пергамент", shellMoss: "Лесной туман", shellStone: "Каменный серый", shellPineDark: "Хвойная тьма", shellWalnut: "Тёмный орех", shellCustom: "Свой цвет",
@@ -2400,7 +2411,8 @@ const EXTRA_LOCALES = {
     browserUpdates: 'Браузер проверяет обновления при открытии страницы.',
     updates: 'Чтобы обновить приложение, нажмите «Проверить и установить обновления».',
     downloadHelp: 'Сохраняет текущую версию как офлайн HTML-файл.',
-    fixedVersion: 'Файл HTML никогда не обновляется сам, даже в сети.'
+    fixedVersion: 'Файл HTML никогда не обновляется сам, даже в сети.',
+    feedback: "Сообщить о проблеме / идея / пожелание"
   },
   tr: {
     p2pLobbyTitle: "Çevrimiçi Lobi", shellTheme: "Göz yormayan arka plan ve panel tonu", shellWarm: "Sıcak Krem", shellParchment: "Yumuşak Parşömen", shellMoss: "Orman Sisi", shellStone: "Taş Grisi", shellPineDark: "Çam Mürekkebi", shellWalnut: "Koyu Ceviz", shellCustom: "Özel renk",
@@ -2416,7 +2428,8 @@ const EXTRA_LOCALES = {
     browserUpdates: 'Tarayıcı sayfa açıldığında güncellemeleri kontrol eder.',
     updates: 'Yüklü uygulamayı güncellemek için “Güncellemeleri kontrol et ve yükle” seçin.',
     downloadHelp: 'Mevcut sürümü çevrimdışı HTML dosyası olarak kaydeder.',
-    fixedVersion: 'HTML dosyası çevrimiçi olsa bile kendini güncellemez.'
+    fixedVersion: 'HTML dosyası çevrimiçi olsa bile kendini güncellemez.',
+    feedback: "Sorun bildir / öneri / yeni uygulama isteği"
   },
   ar: {
     p2pLobbyTitle: "غرفة اللعب عبر الإنترنت", shellTheme: "لون مريح للعين للخلفية واللوحات", shellWarm: "كريمي دافئ", shellParchment: "رقّ ناعم", shellMoss: "ضباب الغابة", shellStone: "رمادي حجري", shellPineDark: "حبر الصنوبر", shellWalnut: "جوز داكن", shellCustom: "لون مخصص",
@@ -2432,7 +2445,8 @@ const EXTRA_LOCALES = {
     browserUpdates: 'يتحقق المتصفح من التحديثات عند فتح هذه الصفحة.',
     updates: 'لتحديث التطبيق المثبت، اختر “التحقق من التحديثات وتثبيتها”.',
     downloadHelp: 'يحفظ الإصدار الحالي كملف HTML دون اتصال.',
-    fixedVersion: 'لا يتحدث ملف HTML تلقائيًا أبدًا حتى عبر الإنترنت.'
+    fixedVersion: 'لا يتحدث ملف HTML تلقائيًا أبدًا حتى عبر الإنترنت.',
+    feedback: "الإبلاغ عن مشكلة / اقتراح / أمنية"
   },
   hi: {
     p2pLobbyTitle: "ऑनलाइन लॉबी", shellTheme: "आँखों के लिए आरामदेह पृष्ठभूमि रंग", shellWarm: "वॉर्म क्रीम", shellParchment: "सॉफ़्ट पार्चमेंट", shellMoss: "फ़ॉरेस्ट मिस्ट", shellStone: "स्टोन ग्रे", shellPineDark: "पाइन इंक", shellWalnut: "डार्क वॉलनट", shellCustom: "कस्टम रंग",
@@ -2448,7 +2462,8 @@ const EXTRA_LOCALES = {
     browserUpdates: 'यह पेज खुलने पर ब्राउज़र अपडेट जाँचता है।',
     updates: 'इंस्टॉल किए गए ऐप के लिए “अपडेट जाँचें और इंस्टॉल करें” चुनें।',
     downloadHelp: 'वर्तमान संस्करण को ऑफ़लाइन HTML फ़ाइल के रूप में सहेजें।',
-    fixedVersion: 'यह HTML फ़ाइल ऑनलाइन होने पर भी स्वतः अपडेट नहीं होती।'
+    fixedVersion: 'यह HTML फ़ाइल ऑनलाइन होने पर भी स्वतः अपडेट नहीं होती।',
+    feedback: "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध"
   },
   bn: {
     p2pLobbyTitle: "অনলাইন লবি", shellTheme: "চোখ-আরামদায়ক পটভূমি ও প্যানেল রং", shellWarm: "ওয়ার্ম ক্রিম", shellParchment: "সফট পার্চমেন্ট", shellMoss: "ফরেস্ট মিস্ট", shellStone: "স্টোন গ্রে", shellPineDark: "পাইন ইঙ্ক", shellWalnut: "ডার্ক ওয়ালনাট", shellCustom: "কাস্টম রং",
@@ -2464,7 +2479,8 @@ const EXTRA_LOCALES = {
     browserUpdates: 'এই পৃষ্ঠাটি খোলার সময় ব্রাউজার আপডেট পরীক্ষা করে।',
     updates: 'ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট পরীক্ষা ও ইনস্টল করুন” নির্বাচন করুন।',
     downloadHelp: 'বর্তমান সংস্করণটি অফলাইন HTML ফাইল হিসেবে সংরক্ষণ করুন।',
-    fixedVersion: 'অনলাইনে থাকলেও HTML ফাইল কখনো নিজে থেকে আপডেট হয় না।'
+    fixedVersion: 'অনলাইনে থাকলেও HTML ফাইল কখনো নিজে থেকে আপডেট হয় না।',
+    feedback: "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ"
   },
   id: {
     p2pLobbyTitle: "Lobi Online", shellTheme: "Warna latar & panel ramah mata", shellWarm: "Krem Hangat", shellParchment: "Perkamen Lembut", shellMoss: "Kabut Hutan", shellStone: "Abu Batu", shellPineDark: "Tinta Pinus", shellWalnut: "Kenari Gelap", shellCustom: "Warna kustom",
@@ -2480,7 +2496,8 @@ const EXTRA_LOCALES = {
     browserUpdates: 'Peramban memeriksa pembaruan saat halaman dibuka.',
     updates: 'Untuk memperbarui aplikasi terpasang, pilih “Periksa dan pasang pembaruan”.',
     downloadHelp: 'Simpan versi saat ini sebagai file HTML luring.',
-    fixedVersion: 'File HTML tidak pernah memperbarui dirinya sendiri, meski daring.'
+    fixedVersion: 'File HTML tidak pernah memperbarui dirinya sendiri, meski daring.',
+    feedback: "Laporkan masalah / saran / ide aplikasi"
   },
   vi: {
     p2pLobbyTitle: "Sảnh trực tuyến", shellTheme: "Tông màu dịu mắt nền & bảng điều khiển", shellWarm: "Kem ấm", shellParchment: "Giấy da dịu", shellMoss: "Sương rừng", shellStone: "Xám đá", shellPineDark: "Mực thông", shellWalnut: "Óc chó tối", shellCustom: "Màu tùy chỉnh",
@@ -2496,7 +2513,8 @@ const EXTRA_LOCALES = {
     browserUpdates: 'Trình duyệt tự kiểm tra cập nhật khi mở trang này.',
     updates: 'Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài bản cập nhật”.',
     downloadHelp: 'Lưu phiên bản hiện tại thành tệp HTML ngoại tuyến.',
-    fixedVersion: 'Tệp HTML này không bao giờ tự cập nhật, kể cả khi trực tuyến.'
+    fixedVersion: 'Tệp HTML này không bao giờ tự cập nhật, kể cả khi trực tuyến.',
+    feedback: "Báo lỗi / góp ý / đề xuất ứng dụng"
   },
   th: {
     p2pLobbyTitle: "ล็อบบี้ออนไลน์", shellTheme: "โทนสีพื้นหลังและแผงถนอมสายตา", shellWarm: "ครีมอุ่น", shellParchment: "กระดาษไขนุ่ม", shellMoss: "หมอกป่า", shellStone: "เทาหิน", shellPineDark: "หมึกสน", shellWalnut: "วอลนัตเข้ม", shellCustom: "สีกำหนดเอง",
@@ -2512,7 +2530,8 @@ const EXTRA_LOCALES = {
     browserUpdates: 'เบราว์เซอร์จะตรวจสอบอัปเดตเมื่อเปิดหน้านี้',
     updates: 'หากเปิดจากแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งอัปเดต”',
     downloadHelp: 'บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์',
-    fixedVersion: 'ไฟล์ HTML นี้จะไม่อัปเดตเองแม้ออนไลน์'
+    fixedVersion: 'ไฟล์ HTML นี้จะไม่อัปเดตเองแม้ออนไลน์',
+    feedback: "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่"
   }
 };
 
