@@ -117,6 +117,7 @@
     playMode: 'solo', // solo | local | p2p
     isSpectator: false,
     felt: saved.felt || 'pine',
+    aiSpeed: ['slow', 'normal', 'fast'].includes(saved.aiSpeed) ? saved.aiSpeed : 'normal',
     shellTheme: ['warm', 'parchment', 'moss', 'stone', 'pineDark', 'walnut', 'custom'].includes(saved.shellTheme) ? saved.shellTheme : 'warm',
     shellCustomColor: typeof saved.shellCustomColor === 'string' ? saved.shellCustomColor : '#e6dfd3',
     sideWidth: Number.isFinite(Number(saved.sideWidth)) ? Number(saved.sideWidth) : 344,
@@ -333,6 +334,7 @@
     writeStore({
       langPref,
       felt: uiState.felt,
+      aiSpeed: uiState.aiSpeed || 'normal',
       shellTheme: uiState.shellTheme,
       shellCustomColor: uiState.shellCustomColor,
       sideWidth: uiState.sideWidth,
@@ -630,21 +632,50 @@
     scheduleAiIfNeeded();
   }
 
+  let aiPendingRun = null;
+  const AI_SPEED_MS = { slow: 1400, normal: 900, fast: 450 };
+  function currentAiDelay() { return AI_SPEED_MS[uiState.aiSpeed] || AI_SPEED_MS.normal; }
+  function setAiWaitingFlag(waiting) {
+    const felt = document.querySelector('.table-felt');
+    if (!felt) return;
+    if (waiting) felt.dataset.aiWaiting = '1';
+    else delete felt.dataset.aiWaiting;
+  }
+  function flushPendingPacing() {
+    if (aiTimer && aiPendingRun) {
+      const fn = aiPendingRun;
+      clearAiTimer();
+      aiPendingRun = null;
+      setAiWaitingFlag(false);
+      fn();
+      return true;
+    }
+    return false;
+  }
+
   function scheduleAiIfNeeded() {
     clearAiTimer();
+    aiPendingRun = null;
+    setAiWaitingFlag(false);
     if (!state || state.ended) return;
     if (uiState.playMode === 'p2p' && !uiState.p2pIsHost) return;
     const seat = state.turn;
     if (seat < 0 || !state.players[seat].isAI) return;
     const schedEpoch = uiState.controllerEpoch;
     const schedHand = state.handNumber;
-    aiTimer = setTimeout(() => {
+    const runMove = () => {
+      aiTimer = null;
+      aiPendingRun = null;
+      setAiWaitingFlag(false);
       if (!state || state.ended || state.handNumber !== schedHand || uiState.controllerEpoch !== schedEpoch || state.turn !== seat || !state.players[seat].isAI) return;
       const vs = Core.visibleState(state, seat);
       const lvl = uiState.playMode === 'solo' ? uiState.aiLevel : (state.players[seat].aiLevel || uiState.aiLevel);
       const move = AI.chooseAction(vs, seat, lvl);
       performAction(seat, move.action, move.amount, { fromNet: false });
-    }, 340);
+    };
+    aiPendingRun = runMove;
+    setAiWaitingFlag(true);
+    aiTimer = setTimeout(runMove, currentAiDelay());
   }
 
   // ---- Undo / Forward Constitution ----
@@ -1844,6 +1875,8 @@
     document.getElementById('help').onclick = () => {
       document.getElementById('helpFeltSelect').value = uiState.felt;
       document.getElementById('helpFourColor').checked = uiState.fourColor;
+      const sp = document.getElementById('helpAiSpeedSelect');
+      if (sp) sp.value = uiState.aiSpeed || 'normal';
       document.getElementById('helpDialog').showModal();
     };
     document.getElementById('shareBtn').onclick = () => openShareDialog('');
@@ -2096,6 +2129,15 @@
     document.getElementById('helpFeltSelect').onchange = ev => {
       uiState.felt = ev.target.value; persist(); renderAll();
     };
+    const spEl = document.getElementById('helpAiSpeedSelect');
+    if (spEl) spEl.onchange = ev => { uiState.aiSpeed = ev.target.value; persist(); };
+    const feltArea = document.querySelector('.table-felt');
+    if (feltArea) {
+      feltArea.addEventListener('click', ev => {
+        if (ev.target.closest('button, a, select, input, .player-hand, .round-result')) return;
+        flushPendingPacing();
+      });
+    }
     document.getElementById('helpFourColor').onchange = ev => {
       uiState.fourColor = ev.target.checked; persist(); renderAll();
     };

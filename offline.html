@@ -909,7 +909,8 @@ html[data-felt="linen"] .q-btn.allin-btn { color: #9c2218; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
-</style>
+
+.table-felt[data-ai-waiting="1"] { cursor: pointer; }</style>
 </head>
 <body>
   <div class="app-shell">
@@ -918,7 +919,7 @@ html[data-felt="linen"] .q-btn.allin-btn { color: #9c2218; }
       <div class="brand-row">
         <h1 id="appTitle" class="app-title" data-text="appTitle">Omaha Poker</h1>
         <span id="modeBadge" class="mode-badge" data-text="modeSolo">Solo vs AI</span>
-        <span id="version" class="version-tag" dir="ltr">v004 by TaiOne</span>
+        <span id="version" class="version-tag" dir="ltr">v006 by TaiOne</span>
       </div>
       <div class="top-controls">
         <select id="levelSelect" class="ctrl-select level-select" aria-label="AI Difficulty"></select>
@@ -1153,6 +1154,13 @@ html[data-felt="linen"] .q-btn.allin-btn { color: #9c2218; }
               <option value="linen" data-text="feltLinen">Warm Linen</option>
               <option value="navy" data-text="feltNavy">Deep Navy</option>
               <option value="dark" data-text="feltDark">Low-Glare Dark</option>
+            </select>
+          </label>
+          <label class="field-check"><span data-text="aiSpeed">AI speed</span>
+            <select id="helpAiSpeedSelect" class="ctrl-select">
+              <option value="slow" data-text="speedSlow">Slow (1.4s)</option>
+              <option value="normal" data-text="speedNormal">Normal (0.9s)</option>
+              <option value="fast" data-text="speedFast">Fast (0.45s)</option>
             </select>
           </label>
           <label class="switch-row"><input id="helpFourColor" type="checkbox"><span data-text="fourColor">4-Color suits (colorblind-friendly)</span></label>
@@ -1397,7 +1405,7 @@ SOFTWARE.</pre></details>
   <!-- Non-shifting Top-Layer Manual Popover Toast -->
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v005';
+const RELEASE = 'v006';
 </script>
 <script>
 'use strict';
@@ -1609,6 +1617,10 @@ const messages = {
     feltLinen: 'Warm Linen',
     feltNavy: 'Deep Navy',
     feltDark: 'Low-Glare Dark',
+    aiSpeed: 'AI speed',
+    speedSlow: 'Slow (1.4s)',
+    speedNormal: 'Normal (0.9s)',
+    speedFast: 'Fast (0.45s)',
     fourColor: '4-Color suits (colorblind-friendly)',
     applyStart: 'Apply & Start',
     modeApplied: 'Mode & rules applied.',
@@ -1899,6 +1911,10 @@ const messages = {
     feltLinen: '暖麻米',
     feltNavy: '深海軍藍',
     feltDark: '低對比暗色護眼',
+    aiSpeed: '電腦出牌速度',
+    speedSlow: '慢（1.4秒）',
+    speedNormal: '適中（0.9秒）',
+    speedFast: '快（0.45秒）',
     fourColor: '四色花色（色盲友善）',
     applyStart: '套用並開局',
     modeApplied: '已套用模式與規則。',
@@ -2189,6 +2205,10 @@ const messages = {
     feltLinen: '暖麻米',
     feltNavy: '深海军蓝',
     feltDark: '低对比暗色护眼',
+    aiSpeed: '电脑出牌速度',
+    speedSlow: '慢（1.4秒）',
+    speedNormal: '适中（0.9秒）',
+    speedFast: '快（0.45秒）',
     fourColor: '四色花色（色盲友善）',
     applyStart: '应用并开局',
     modeApplied: '已应用模式与规则。',
@@ -6311,6 +6331,7 @@ if (typeof module !== 'undefined' && module.exports) {
     playMode: 'solo', // solo | local | p2p
     isSpectator: false,
     felt: saved.felt || 'pine',
+    aiSpeed: ['slow', 'normal', 'fast'].includes(saved.aiSpeed) ? saved.aiSpeed : 'normal',
     shellTheme: ['warm', 'parchment', 'moss', 'stone', 'pineDark', 'walnut', 'custom'].includes(saved.shellTheme) ? saved.shellTheme : 'warm',
     shellCustomColor: typeof saved.shellCustomColor === 'string' ? saved.shellCustomColor : '#e6dfd3',
     sideWidth: Number.isFinite(Number(saved.sideWidth)) ? Number(saved.sideWidth) : 344,
@@ -6527,6 +6548,7 @@ if (typeof module !== 'undefined' && module.exports) {
     writeStore({
       langPref,
       felt: uiState.felt,
+      aiSpeed: uiState.aiSpeed || 'normal',
       shellTheme: uiState.shellTheme,
       shellCustomColor: uiState.shellCustomColor,
       sideWidth: uiState.sideWidth,
@@ -6824,21 +6846,50 @@ if (typeof module !== 'undefined' && module.exports) {
     scheduleAiIfNeeded();
   }
 
+  let aiPendingRun = null;
+  const AI_SPEED_MS = { slow: 1400, normal: 900, fast: 450 };
+  function currentAiDelay() { return AI_SPEED_MS[uiState.aiSpeed] || AI_SPEED_MS.normal; }
+  function setAiWaitingFlag(waiting) {
+    const felt = document.querySelector('.table-felt');
+    if (!felt) return;
+    if (waiting) felt.dataset.aiWaiting = '1';
+    else delete felt.dataset.aiWaiting;
+  }
+  function flushPendingPacing() {
+    if (aiTimer && aiPendingRun) {
+      const fn = aiPendingRun;
+      clearAiTimer();
+      aiPendingRun = null;
+      setAiWaitingFlag(false);
+      fn();
+      return true;
+    }
+    return false;
+  }
+
   function scheduleAiIfNeeded() {
     clearAiTimer();
+    aiPendingRun = null;
+    setAiWaitingFlag(false);
     if (!state || state.ended) return;
     if (uiState.playMode === 'p2p' && !uiState.p2pIsHost) return;
     const seat = state.turn;
     if (seat < 0 || !state.players[seat].isAI) return;
     const schedEpoch = uiState.controllerEpoch;
     const schedHand = state.handNumber;
-    aiTimer = setTimeout(() => {
+    const runMove = () => {
+      aiTimer = null;
+      aiPendingRun = null;
+      setAiWaitingFlag(false);
       if (!state || state.ended || state.handNumber !== schedHand || uiState.controllerEpoch !== schedEpoch || state.turn !== seat || !state.players[seat].isAI) return;
       const vs = Core.visibleState(state, seat);
       const lvl = uiState.playMode === 'solo' ? uiState.aiLevel : (state.players[seat].aiLevel || uiState.aiLevel);
       const move = AI.chooseAction(vs, seat, lvl);
       performAction(seat, move.action, move.amount, { fromNet: false });
-    }, 340);
+    };
+    aiPendingRun = runMove;
+    setAiWaitingFlag(true);
+    aiTimer = setTimeout(runMove, currentAiDelay());
   }
 
   // ---- Undo / Forward Constitution ----
@@ -8038,6 +8089,8 @@ if (typeof module !== 'undefined' && module.exports) {
     document.getElementById('help').onclick = () => {
       document.getElementById('helpFeltSelect').value = uiState.felt;
       document.getElementById('helpFourColor').checked = uiState.fourColor;
+      const sp = document.getElementById('helpAiSpeedSelect');
+      if (sp) sp.value = uiState.aiSpeed || 'normal';
       document.getElementById('helpDialog').showModal();
     };
     document.getElementById('shareBtn').onclick = () => openShareDialog('');
@@ -8290,6 +8343,15 @@ if (typeof module !== 'undefined' && module.exports) {
     document.getElementById('helpFeltSelect').onchange = ev => {
       uiState.felt = ev.target.value; persist(); renderAll();
     };
+    const spEl = document.getElementById('helpAiSpeedSelect');
+    if (spEl) spEl.onchange = ev => { uiState.aiSpeed = ev.target.value; persist(); };
+    const feltArea = document.querySelector('.table-felt');
+    if (feltArea) {
+      feltArea.addEventListener('click', ev => {
+        if (ev.target.closest('button, a, select, input, .player-hand, .round-result')) return;
+        flushPendingPacing();
+      });
+    }
     document.getElementById('helpFourColor').onchange = ev => {
       uiState.fourColor = ev.target.checked; persist(); renderAll();
     };
